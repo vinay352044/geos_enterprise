@@ -1,8 +1,36 @@
 'use client'
 
+import { useState, useEffect, useCallback } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import { ArrowRight, Phone, Check, Shield } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { companyInfo } from '@/data/companyInfo'
+
+const FLEET_IMAGES = [
+  {
+    src: 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=1280&q=72&auto=format',
+    label: 'Toyota Innova Crysta',
+    pos: 'center right',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=1280&q=72&auto=format',
+    label: 'Executive Fleet SUV',
+    pos: 'center center',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1280&q=72&auto=format',
+    label: 'Premium Sedan',
+    pos: 'center left',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&q=72&auto=format',
+    label: 'Commercial Traveller',
+    pos: 'center right',
+  },
+]
+
+const SLIDE_INTERVAL = 5000
 
 const HERO_STATS = [
   { val: '500+', label: 'Fleet Vehicles', detail: 'All categories' },
@@ -19,32 +47,71 @@ const TRUST_ITEMS = [
 ]
 
 export function HeroSection() {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const reducedMotion = useReducedMotion()
+
+  const advance = useCallback(() => {
+    setActiveIndex(i => (i + 1) % FLEET_IMAGES.length)
+  }, [])
+
+  useEffect(() => {
+    if (reducedMotion) return
+    const id = setInterval(advance, SLIDE_INTERVAL)
+    return () => clearInterval(id)
+  }, [advance, reducedMotion])
+
   return (
     <section
       id="home"
       style={{ position: 'relative', paddingTop: '76px', overflow: 'hidden' }}
     >
-      {/* Full-bleed background with dark overlay */}
+      {/* Car image carousel background */}
       <div
         aria-hidden
         style={{
           position: 'absolute',
           inset: '76px 0 0 0',
           zIndex: 0,
-          backgroundImage: `
-            linear-gradient(105deg, rgba(10,15,28,0.92) 0%, rgba(10,15,28,0.78) 42%, rgba(10,15,28,0.30) 100%),
-            url('https://images.unsplash.com/photo-1542362567-b07e54358753?w=1800&q=80')
-          `,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center right',
+          overflow: 'hidden',
         }}
       >
+        {/* Crossfade: all images stacked once, only opacity toggles — pure CSS, compositor-only */}
+        {FLEET_IMAGES.map((img, i) => (
+          <Image
+            key={img.src}
+            src={img.src}
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            priority={i === 0}
+            style={{
+              objectFit: 'cover',
+              objectPosition: img.pos,
+              opacity: i === activeIndex ? 1 : 0,
+              transition: reducedMotion ? 'none' : 'opacity 0.9s ease-in-out',
+            }}
+          />
+        ))}
+
+        {/* Gradient overlay — single static layer, never repaints */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 1,
+            background: 'linear-gradient(105deg, rgba(10,15,28,0.92) 0%, rgba(10,15,28,0.78) 42%, rgba(10,15,28,0.30) 100%)',
+          }}
+        />
+
         {/* Grid overlay */}
         <div
           aria-hidden
           style={{
             position: 'absolute',
             inset: 0,
+            zIndex: 2,
             backgroundImage: `
               linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
               linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)
@@ -53,6 +120,83 @@ export function HeroSection() {
             maskImage: 'radial-gradient(ellipse 80% 60% at 30% 50%, #000 40%, transparent 80%)',
           }}
         />
+      </div>
+
+      {/* Slide indicators */}
+      <div
+        aria-label="Fleet image navigation"
+        style={{
+          position: 'absolute',
+          bottom: '140px',
+          right: 'clamp(16px, 4vw, 48px)',
+          zIndex: 10,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '8px',
+        }}
+      >
+        {FLEET_IMAGES.map((img, i) => (
+          <button
+            key={i}
+            aria-label={`Show ${img.label}`}
+            onClick={() => setActiveIndex(i)}
+            style={{
+              all: 'unset',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            {i === activeIndex && (
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: 'rgba(255,255,255,0.6)',
+                }}
+              >
+                {img.label}
+              </span>
+            )}
+            <span
+              style={{
+                display: 'block',
+                width: i === activeIndex ? '28px' : '6px',
+                height: '6px',
+                borderRadius: '3px',
+                background: i === activeIndex ? '#c8956c' : 'rgba(255,255,255,0.3)',
+                transition: 'all 0.4s cubic-bezier(0.23,1,0.32,1)',
+                flexShrink: 0,
+              }}
+            />
+          </button>
+        ))}
+
+        {/* Progress bar — pure CSS animation, zero JS per-frame cost */}
+        {!reducedMotion && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '-16px',
+              right: 0,
+              width: '28px',
+              height: '2px',
+              background: 'rgba(255,255,255,0.15)',
+              borderRadius: '1px',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              key={activeIndex}
+              className="hero-progress"
+              style={{ height: '100%', background: '#c8956c', transformOrigin: 'left' }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Hero content */}
@@ -90,7 +234,8 @@ export function HeroSection() {
                 borderRadius: '999px',
                 background: 'rgba(255,255,255,0.08)',
                 border: '1px solid rgba(255,255,255,0.15)',
-                backdropFilter: 'blur(10px)',
+                backdropFilter: 'blur(6px)',
+                WebkitBackdropFilter: 'blur(6px)',
                 color: 'rgba(255,255,255,0.85)',
                 fontSize: '11px',
                 fontWeight: 600,
@@ -238,7 +383,8 @@ export function HeroSection() {
                   padding: '4px 4px 4px 18px',
                   background: 'rgba(255,255,255,0.06)',
                   border: '1px solid rgba(255,255,255,0.15)',
-                  backdropFilter: 'blur(8px)',
+                  backdropFilter: 'blur(6px)',
+                  WebkitBackdropFilter: 'blur(6px)',
                   borderRadius: '999px',
                   color: '#fff',
                   fontFamily: 'var(--font-heading)',
@@ -300,7 +446,10 @@ export function HeroSection() {
               position: 'relative',
               background: 'linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%)',
               border: '1px solid rgba(255,255,255,0.15)',
-              backdropFilter: 'blur(24px)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+              transform: 'translateZ(0)',
+              contain: 'paint',
               borderRadius: '24px',
               padding: '32px',
               color: '#fff',
@@ -507,6 +656,13 @@ export function HeroSection() {
       <style>{`
         @media (min-width: 1024px) {
           .hero-grid { grid-template-columns: 1.15fr 1fr !important; }
+        }
+        @keyframes heroProgress {
+          from { transform: scaleX(0); }
+          to   { transform: scaleX(1); }
+        }
+        .hero-progress {
+          animation: heroProgress ${SLIDE_INTERVAL}ms linear forwards;
         }
       `}</style>
     </section>
