@@ -34,7 +34,13 @@ export function CallBasisForm() {
 
   if (submitted) {
     return (
-      <section id="call-basis-form" style={{ background: '#fafaf8', padding: 'clamp(72px, 8vw, 120px) 0' }}>
+      <section
+        id="call-basis-form"
+        style={{
+          background: 'radial-gradient(ellipse 900px 500px at 100% 0%, rgba(200,149,108,0.12) 0%, transparent 60%), #fafaf8',
+          padding: 'clamp(72px, 8vw, 120px) 0',
+        }}
+      >
         <div className="container-wide" style={{ maxWidth: '520px' }}>
           <div
             style={{
@@ -88,7 +94,11 @@ export function CallBasisForm() {
   return (
     <section
       id="call-basis-form"
-      style={{ background: '#fafaf8', padding: 'clamp(72px, 8vw, 120px) 0' }}
+      style={{
+        position: 'relative',
+        background: 'radial-gradient(ellipse 900px 500px at 100% 0%, rgba(200,149,108,0.12) 0%, transparent 60%), #fafaf8',
+        padding: 'clamp(72px, 8vw, 120px) 0',
+      }}
     >
       <div className="container-wide">
         <div className="booking-grid-layout">

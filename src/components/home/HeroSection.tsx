@@ -48,10 +48,17 @@ const TRUST_ITEMS = [
 
 export function HeroSection() {
   const [activeIndex, setActiveIndex] = useState(0)
+  // Only mount images that have been shown or are next up — keeps the
+  // browser from decoding all 4 remote fleet photos on first paint.
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set([0, 1]))
   const reducedMotion = useReducedMotion()
 
   const advance = useCallback(() => {
-    setActiveIndex(i => (i + 1) % FLEET_IMAGES.length)
+    setActiveIndex(i => {
+      const next = (i + 1) % FLEET_IMAGES.length
+      setMounted(prev => (prev.has(next) ? prev : new Set(prev).add(next)))
+      return next
+    })
   }, [])
 
   useEffect(() => {
@@ -63,7 +70,7 @@ export function HeroSection() {
   return (
     <section
       id="home"
-      style={{ position: 'relative', paddingTop: '76px', overflow: 'hidden' }}
+      style={{ position: 'relative', paddingTop: '76px', overflow: 'hidden', background: '#0a0f1c' }}
     >
       {/* Car image carousel background */}
       <div
@@ -75,8 +82,8 @@ export function HeroSection() {
           overflow: 'hidden',
         }}
       >
-        {/* Crossfade: all images stacked once, only opacity toggles — pure CSS, compositor-only */}
-        {FLEET_IMAGES.map((img, i) => (
+        {/* Crossfade: only mounted images stacked, opacity toggles — pure CSS, compositor-only */}
+        {FLEET_IMAGES.map((img, i) => mounted.has(i) && (
           <Image
             key={img.src}
             src={img.src}
@@ -608,6 +615,21 @@ export function HeroSection() {
           </div>
         </div>
       </div>
+
+      {/* Bottom fade — blends the dark hero into the light section below instead of a hard cut */}
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: '160px',
+          zIndex: 1,
+          background: 'linear-gradient(180deg, transparent 0%, #0a0f1c 100%)',
+          pointerEvents: 'none',
+        }}
+      />
 
       {/* Floating stats strip */}
       <div

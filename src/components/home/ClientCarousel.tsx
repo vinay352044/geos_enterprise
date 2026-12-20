@@ -224,7 +224,13 @@ export function ClientCarousel() {
   const loop = [...CLIENTS, ...CLIENTS]
 
   return (
-    <section style={{ background: '#fafaf8', padding: 'clamp(72px, 8vw, 120px) 0' }}>
+    <section
+      style={{
+        position: 'relative',
+        background: 'radial-gradient(ellipse 900px 500px at 100% 0%, rgba(200,149,108,0.10) 0%, transparent 60%), #eef1f5',
+        padding: 'clamp(72px, 8vw, 120px) 0',
+      }}
+    >
       <div className="container-wide">
         {/* Header */}
         <div style={{ maxWidth: '760px', marginBottom: '48px' }}>

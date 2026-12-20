@@ -57,7 +57,11 @@ export function Testimonials() {
   return (
     <section
       ref={sectionRef}
-      style={{ background: '#fff', padding: 'clamp(72px, 8vw, 120px) 0' }}
+      style={{
+        position: 'relative',
+        background: 'radial-gradient(ellipse 900px 500px at 0% 100%, rgba(200,149,108,0.10) 0%, transparent 60%), #faf7f2',
+        padding: 'clamp(72px, 8vw, 120px) 0',
+      }}
     >
       <div className="container-wide">
         {/* Header */}
