@@ -1,287 +1,692 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowRight, Phone } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { useReducedMotion } from 'framer-motion'
+import { ArrowRight, Phone, Check, Shield } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
-import dynamic from 'next/dynamic'
 import { companyInfo } from '@/data/companyInfo'
-import { useCountUp } from '@/hooks/useCountUp'
 
-// Dynamically import three.js-backed shader so it doesn't block initial
-// hydration. ssr:false because WebGL is a browser-only API.
-const AnimatedShaderBackground = dynamic(
-  () =>
-    import('@/components/ui/animated-shader-background').then(
-      (m) => m.AnimatedShaderBackground,
-    ),
-  { ssr: false },
-)
+const FLEET_IMAGES = [
+  {
+    src: 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=1280&q=72&auto=format',
+    label: 'Toyota Innova Crysta',
+    pos: 'center right',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=1280&q=72&auto=format',
+    label: 'Executive Fleet SUV',
+    pos: 'center center',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1280&q=72&auto=format',
+    label: 'Premium Sedan',
+    pos: 'center left',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1280&q=72&auto=format',
+    label: 'Commercial Traveller',
+    pos: 'center right',
+  },
+]
 
-/* ─── Animation Variants ─── */
-const ease = [0.25, 0.4, 0.25, 1] as const
+const SLIDE_INTERVAL = 5000
 
-const blurFade = {
-  hidden: { opacity: 0, y: 24, filter: 'blur(12px)' },
-  visible: (delay: number) => ({
-    opacity: 1,
-    y: 0,
-    filter: 'blur(0px)',
-    transition: { duration: 0.8, delay, ease },
-  }),
-}
+const HERO_STATS = [
+  { val: '500+', label: 'Fleet Vehicles', detail: 'All categories' },
+  { val: '35+', label: 'Years', detail: 'Est. 1988' },
+  { val: '100%', label: 'Taxi Plated', detail: 'Zero exceptions' },
+  { val: '25+', label: 'PSU Clients', detail: 'Govt + Enterprise' },
+]
 
-const softFade = {
-  hidden: { opacity: 0, y: 16 },
-  visible: (delay: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.7, delay, ease },
-  }),
-}
+const TRUST_ITEMS = [
+  'GST Registered',
+  'All India Permit',
+  '24×7 Ops Support',
+  'GPS Tracked Fleet',
+]
 
-/* ─── Animated Stat Counter ─── */
-function AnimatedStat({
-  value,
-  suffix,
-  label,
-  highlight,
-  delay,
-}: {
-  value: number
-  suffix: string
-  label: string
-  highlight?: boolean
-  delay: number
-}) {
-  const [started, setStarted] = useState(false)
+export function HeroSection() {
+  const [activeIndex, setActiveIndex] = useState(0)
+  // Only mount images that have been shown or are next up — keeps the
+  // browser from decoding all 4 remote fleet photos on first paint.
+  const [mounted, setMounted] = useState<Set<number>>(() => new Set([0, 1]))
+  const reducedMotion = useReducedMotion()
+
+  const advance = useCallback(() => {
+    setActiveIndex(i => {
+      const next = (i + 1) % FLEET_IMAGES.length
+      setMounted(prev => (prev.has(next) ? prev : new Set(prev).add(next)))
+      return next
+    })
+  }, [])
 
   useEffect(() => {
-    const timer = setTimeout(() => setStarted(true), delay * 1000)
-    return () => clearTimeout(timer)
-  }, [delay])
+    if (reducedMotion) return
+    const id = setInterval(advance, SLIDE_INTERVAL)
+    return () => clearInterval(id)
+  }, [advance, reducedMotion])
 
-  const count = useCountUp(value, 2200, started)
-
-  return (
-    <motion.div variants={blurFade} initial="hidden" animate="visible" custom={delay}>
-      <div
-        className="font-heading font-extrabold mb-1"
-        style={{
-          fontSize: 'clamp(32px, 3.5vw, 52px)',
-          lineHeight: 1,
-          letterSpacing: '-0.03em',
-          color: highlight ? '#c8956c' : '#ffffff',
-        }}
-      >
-        {count}
-        {suffix}
-      </div>
-      <div
-        className="font-body text-[11px] font-medium tracking-[0.1em] uppercase"
-        style={{ color: 'rgba(255,255,255,0.3)' }}
-      >
-        {label}
-      </div>
-    </motion.div>
-  )
-}
-
-/* ─── Hero Section ─── */
-export function HeroSection() {
   return (
     <section
-      className="relative min-h-[100svh] flex items-center overflow-hidden"
-      style={{ backgroundColor: '#06090f' }}
-      aria-label="Hero section"
+      id="home"
+      style={{ position: 'relative', paddingTop: '76px', overflow: 'hidden', background: '#0a0f1c' }}
     >
-      {/* Animated aurora shader — fills the entire section */}
-      <AnimatedShaderBackground />
-
-      {/* Light uniform tint for text legibility — no nested wrappers */}
+      {/* Car image carousel background */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ backgroundColor: 'rgba(6,9,15,0.32)' }}
-      />
+        aria-hidden
+        style={{
+          position: 'absolute',
+          inset: '76px 0 0 0',
+          zIndex: 0,
+          overflow: 'hidden',
+        }}
+      >
+        {/* Crossfade: only mounted images stacked, opacity toggles — pure CSS, compositor-only */}
+        {FLEET_IMAGES.map((img, i) => mounted.has(i) && (
+          <Image
+            key={img.src}
+            src={img.src}
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="100vw"
+            priority={i === 0}
+            style={{
+              objectFit: 'cover',
+              objectPosition: img.pos,
+              opacity: i === activeIndex ? 1 : 0,
+              transition: reducedMotion ? 'none' : 'opacity 0.9s ease-in-out',
+            }}
+          />
+        ))}
 
-      {/* ─── Content ─── */}
-      <div className="relative z-10 w-full container-wide py-32 md:py-40 lg:py-48">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left — Headline area */}
-          <div className="lg:col-span-8">
-            {/* Eyebrow */}
-            <motion.div
-              variants={blurFade}
-              initial="hidden"
-              animate="visible"
-              custom={0.15}
-              className="flex items-center gap-3 mb-8"
-            >
-              <div className="w-8 h-[1.5px] bg-[#c8956c]" />
-              <span className="font-body text-[11px] font-semibold tracking-[0.18em] uppercase text-[#c8956c]">
-                Est. 1988 &middot; Commercial Fleet Specialists
+        {/* Gradient overlay — single static layer, never repaints */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 1,
+            background: 'linear-gradient(105deg, rgba(10,15,28,0.92) 0%, rgba(10,15,28,0.78) 42%, rgba(10,15,28,0.30) 100%)',
+          }}
+        />
+
+        {/* Grid overlay */}
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 2,
+            backgroundImage: `
+              linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)
+            `,
+            backgroundSize: '56px 56px',
+            maskImage: 'radial-gradient(ellipse 80% 60% at 30% 50%, #000 40%, transparent 80%)',
+          }}
+        />
+      </div>
+
+      {/* Slide indicators */}
+      <div
+        aria-label="Fleet image navigation"
+        style={{
+          position: 'absolute',
+          bottom: '140px',
+          right: 'clamp(16px, 4vw, 48px)',
+          zIndex: 10,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '8px',
+        }}
+      >
+        {FLEET_IMAGES.map((img, i) => (
+          <button
+            key={i}
+            aria-label={`Show ${img.label}`}
+            onClick={() => setActiveIndex(i)}
+            style={{
+              all: 'unset',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            {i === activeIndex && (
+              <span
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: 'rgba(255,255,255,0.6)',
+                }}
+              >
+                {img.label}
               </span>
-            </motion.div>
-
-            {/* Headline — line-by-line blur reveal */}
-            <h1
-              className="font-heading font-extrabold text-white mb-8"
+            )}
+            <span
               style={{
-                fontSize: 'clamp(42px, 5.8vw, 80px)',
+                display: 'block',
+                width: i === activeIndex ? '28px' : '6px',
+                height: '6px',
+                borderRadius: '3px',
+                background: i === activeIndex ? '#c8956c' : 'rgba(255,255,255,0.3)',
+                transition: 'all 0.4s cubic-bezier(0.23,1,0.32,1)',
+                flexShrink: 0,
+              }}
+            />
+          </button>
+        ))}
+
+        {/* Progress bar — pure CSS animation, zero JS per-frame cost */}
+        {!reducedMotion && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '-16px',
+              right: 0,
+              width: '28px',
+              height: '2px',
+              background: 'rgba(255,255,255,0.15)',
+              borderRadius: '1px',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              key={activeIndex}
+              className="hero-progress"
+              style={{ height: '100%', background: '#c8956c', transformOrigin: 'left' }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Hero content */}
+      <div
+        className="container-wide"
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          minHeight: '720px',
+          display: 'flex',
+          alignItems: 'stretch',
+          paddingTop: '56px',
+          paddingBottom: '120px',
+        }}
+      >
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr',
+            gap: '56px',
+            width: '100%',
+            alignItems: 'center',
+          }}
+          className="hero-grid"
+        >
+          {/* Left: editorial content */}
+          <div>
+            {/* Eyebrow pill */}
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '7px 14px',
+                borderRadius: '999px',
+                background: 'rgba(255,255,255,0.08)',
+                border: '1px solid rgba(255,255,255,0.15)',
+                backdropFilter: 'blur(6px)',
+                WebkitBackdropFilter: 'blur(6px)',
+                color: 'rgba(255,255,255,0.85)',
+                fontSize: '11px',
+                fontWeight: 600,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                marginBottom: '28px',
+              }}
+            >
+              <span
+                style={{
+                  width: '7px',
+                  height: '7px',
+                  borderRadius: '50%',
+                  background: '#22c55e',
+                  boxShadow: '0 0 12px #22c55e',
+                  flexShrink: 0,
+                }}
+              />
+              Est. 1988 · Trusted by Govt. of India
+            </div>
+
+            {/* Headline */}
+            <h1
+              style={{
+                fontFamily: 'var(--font-heading)',
+                fontWeight: 800,
+                fontSize: 'clamp(40px, 5.6vw, 76px)',
                 lineHeight: 1.02,
-                letterSpacing: '-0.04em',
+                letterSpacing: '-0.035em',
+                color: '#fff',
+                marginBottom: '24px',
                 maxWidth: '740px',
               }}
             >
-              <motion.span
-                className="block"
-                variants={blurFade}
-                initial="hidden"
-                animate="visible"
-                custom={0.25}
+              Commercial Fleet,
+              <br />
+              Driven by{' '}
+              <span
+                style={{
+                  color: '#c8956c',
+                  fontStyle: 'normal',
+                  fontWeight: 800,
+                  position: 'relative',
+                  display: 'inline-block',
+                }}
               >
-                Fleet Solutions
-              </motion.span>
-              <motion.span
-                className="block"
-                variants={blurFade}
-                initial="hidden"
-                animate="visible"
-                custom={0.38}
-              >
-                for India&apos;s{' '}
+                Compliance
                 <span
-                  className="italic font-bold"
-                  style={{ color: '#c8956c' }}
-                >
-                  Biggest
-                </span>
-              </motion.span>
-              <motion.span
-                className="block"
-                variants={blurFade}
-                initial="hidden"
-                animate="visible"
-                custom={0.5}
-              >
-                Infrastructure.
-              </motion.span>
+                  aria-hidden
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    right: 0,
+                    bottom: '-4px',
+                    height: '4px',
+                    background: 'linear-gradient(90deg, #c8956c 0%, transparent 100%)',
+                    borderRadius: '2px',
+                    opacity: 0.6,
+                    display: 'block',
+                  }}
+                />
+              </span>
+              .
             </h1>
 
-            {/* Sub-copy */}
-            <motion.p
-              variants={softFade}
-              initial="hidden"
-              animate="visible"
-              custom={0.62}
-              className="font-body text-base md:text-lg mb-10"
+            {/* Sub */}
+            <p
               style={{
-                color: 'rgba(255,255,255,0.55)',
-                maxWidth: '480px',
-                lineHeight: 1.75,
+                fontSize: '17px',
+                lineHeight: 1.65,
+                color: 'rgba(255,255,255,0.72)',
+                maxWidth: '560px',
+                marginBottom: '36px',
               }}
             >
-              500+ commercially plated vehicles serving PSUs, government bodies &amp;
-              corporations across India. Zero exceptions on compliance.
-            </motion.p>
+              500+{' '}
+              <strong style={{ color: '#fff', fontWeight: 600 }}>100% Taxi-Plated</strong>{' '}
+              vehicles serving PSUs, government bodies, and India&apos;s largest corporations.
+              Audit-ready paperwork. Zero exceptions.
+            </p>
 
-            {/* CTA buttons */}
-            <motion.div
-              variants={softFade}
-              initial="hidden"
-              animate="visible"
-              custom={0.74}
-              className="flex flex-col sm:flex-row gap-3"
+            {/* CTAs */}
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '12px',
+                alignItems: 'center',
+                marginBottom: '32px',
+              }}
             >
               <Link
                 href="/#call-basis-form"
-                className="group inline-flex items-center gap-2.5 font-heading font-semibold text-[14px] text-[#0a0f1c] bg-white px-8 py-4 rounded-xl transition-all duration-500 hover:shadow-[0_0_40px_rgba(255,255,255,0.15)] hover:bg-[#f8f8f6]"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontFamily: 'var(--font-heading)',
+                  fontWeight: 600,
+                  fontSize: '13.5px',
+                  background: '#c8956c',
+                  color: '#fff',
+                  padding: '14px 26px',
+                  borderRadius: '10px',
+                  textDecoration: 'none',
+                  transition: 'all 0.3s cubic-bezier(0.23,1,0.32,1)',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = '#a87650'; e.currentTarget.style.transform = 'translateY(-1px)' }}
+                onMouseLeave={e => { e.currentTarget.style.background = '#c8956c'; e.currentTarget.style.transform = 'none' }}
               >
-                Request a Vehicle
-                <ArrowRight
-                  size={15}
-                  strokeWidth={2}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
+                Book Now
+                <ArrowRight size={14} />
               </Link>
 
+              <Link
+                href="/contact"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontFamily: 'var(--font-heading)',
+                  fontWeight: 600,
+                  fontSize: '13.5px',
+                  background: '#fff',
+                  color: '#0a0f1c',
+                  border: '1px solid #e5e2dd',
+                  padding: '14px 26px',
+                  borderRadius: '10px',
+                  textDecoration: 'none',
+                  transition: 'all 0.3s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = '#0a0f1c' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = '#e5e2dd' }}
+              >
+                Contact Us
+              </Link>
+
+              {/* Phone pill */}
               <a
                 href={`tel:${companyInfo.phone.replace(/\D/g, '')}`}
-                className="group inline-flex items-center gap-2.5 font-body font-medium text-[14px] px-8 py-4 rounded-xl border border-white/[0.12] text-white/60 transition-all duration-500 hover:border-white/[0.25] hover:text-white hover:bg-white/[0.04]"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '14px',
+                  padding: '4px 4px 4px 18px',
+                  background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.15)',
+                  backdropFilter: 'blur(6px)',
+                  WebkitBackdropFilter: 'blur(6px)',
+                  borderRadius: '999px',
+                  color: '#fff',
+                  fontFamily: 'var(--font-heading)',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  textDecoration: 'none',
+                  transition: 'all 0.3s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.12)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.3)' }}
+                onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.15)' }}
               >
-                <Phone
-                  size={14}
-                  strokeWidth={1.5}
-                  className="transition-transform duration-300 group-hover:rotate-12"
-                />
-                {companyInfo.phone}
-              </a>
-            </motion.div>
-          </div>
-
-          {/* Right — Animated stats */}
-          <div className="lg:col-span-4">
-            <div className="lg:border-l lg:border-white/[0.08] lg:pl-12 flex flex-row lg:flex-col gap-8 lg:gap-0">
-              {[
-                { value: 500, suffix: '+', label: 'Fleet Vehicles', delay: 0.8 },
-                { value: 35, suffix: '+', label: 'Years Active', delay: 0.94 },
-                {
-                  value: 100,
-                  suffix: '%',
-                  label: 'Taxi Plated',
-                  highlight: true,
-                  delay: 1.08,
-                },
-              ].map((stat, idx) => (
-                <div
-                  key={stat.label}
-                  className={`flex-1 lg:flex-none ${
-                    idx > 0
-                      ? 'lg:mt-10 lg:pt-10 lg:border-t lg:border-white/[0.08]'
-                      : ''
-                  }`}
+                <div>
+                  <span style={{ display: 'block', fontSize: '9.5px', fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)', lineHeight: 1, marginBottom: '4px' }}>
+                    24×7 dispatch
+                  </span>
+                  <span style={{ display: 'block', lineHeight: 1, letterSpacing: '-0.01em' }}>
+                    {companyInfo.phone}
+                  </span>
+                </div>
+                <span
+                  style={{
+                    width: '42px',
+                    height: '42px',
+                    display: 'grid',
+                    placeItems: 'center',
+                    background: '#c8956c',
+                    borderRadius: '50%',
+                  }}
                 >
-                  <AnimatedStat {...stat} />
+                  <Phone size={16} color="#fff" />
+                </span>
+              </a>
+            </div>
+
+            {/* Trust items */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '22px', alignItems: 'center' }}>
+              {TRUST_ITEMS.map((t) => (
+                <div
+                  key={t}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontSize: '12.5px',
+                    color: 'rgba(255,255,255,0.7)',
+                    fontWeight: 500,
+                  }}
+                >
+                  <Check size={13} color="#22c55e" />
+                  {t}
                 </div>
               ))}
             </div>
           </div>
-        </div>
 
-        {/* Trust bar — staggered entrance */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.3, duration: 0.6, ease: [0.25, 0.4, 0.25, 1] }}
-          className="mt-20 pt-8 border-t border-white/[0.06]"
-        >
-          <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
-            {['ONGC', 'Vedanta', 'BPCL', 'Adani Group', 'GVK EMRI'].map(
-              (name, idx) => (
-                <motion.span
-                  key={name}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 1.4 + idx * 0.08, duration: 0.4 }}
-                  className="font-heading font-semibold text-[11px] tracking-[0.12em] uppercase"
-                  style={{ color: 'rgba(255,255,255,0.25)' }}
+          {/* Right: glass Quick Quote card */}
+          <div
+            style={{
+              position: 'relative',
+              background: 'linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%)',
+              border: '1px solid rgba(255,255,255,0.15)',
+              backdropFilter: 'blur(14px)',
+              WebkitBackdropFilter: 'blur(14px)',
+              transform: 'translateZ(0)',
+              contain: 'paint',
+              borderRadius: '24px',
+              padding: '32px',
+              color: '#fff',
+              boxShadow: '0 32px 80px -20px rgba(0,0,0,0.5)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <div>
+                <h3
+                  style={{
+                    color: '#fff',
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                    marginBottom: '4px',
+                  }}
                 >
-                  {name}
-                </motion.span>
-              ),
-            )}
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.8, duration: 0.4 }}
-              className="font-body text-[11px]"
-              style={{ color: 'rgba(255,255,255,0.15)' }}
+                  Quick Quote
+                </h3>
+                <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)', margin: 0 }}>Response within 2 hours</p>
+              </div>
+              <span
+                style={{
+                  fontSize: '10.5px',
+                  fontWeight: 600,
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
+                  color: '#c8956c',
+                  padding: '4px 9px',
+                  borderRadius: '6px',
+                  background: 'rgba(200,149,108,0.14)',
+                  border: '1px solid rgba(200,149,108,0.3)',
+                }}
+              >
+                On-Call
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              {[
+                { label: 'Pickup', val: 'Ahmedabad' },
+                { label: 'Drop', val: 'Anywhere · India' },
+                { label: 'Vehicle', val: 'SUV / Tempo Traveller' },
+                { label: 'Start Date', val: 'Pick a date' },
+              ].map((f) => (
+                <div
+                  key={f.label}
+                  style={{
+                    background: 'rgba(255,255,255,0.06)',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: '10px',
+                    padding: '12px 14px',
+                  }}
+                >
+                  <label
+                    style={{
+                      display: 'block',
+                      fontSize: '10px',
+                      fontWeight: 600,
+                      letterSpacing: '0.12em',
+                      textTransform: 'uppercase',
+                      color: 'rgba(255,255,255,0.5)',
+                      marginBottom: '6px',
+                    }}
+                  >
+                    {f.label}
+                  </label>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>{f.val}</div>
+                </div>
+              ))}
+              <div
+                style={{
+                  gridColumn: '1/-1',
+                  background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  borderRadius: '10px',
+                  padding: '12px 14px',
+                }}
+              >
+                <label
+                  style={{
+                    display: 'block',
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(255,255,255,0.5)',
+                    marginBottom: '6px',
+                  }}
+                >
+                  Contract Type
+                </label>
+                <div style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>Daily · Weekly · Monthly</div>
+              </div>
+            </div>
+
+            <Link
+              href="/#call-basis-form"
+              style={{
+                marginTop: '14px',
+                width: '100%',
+                background: '#c8956c',
+                color: '#fff',
+                padding: '13px',
+                fontFamily: 'var(--font-heading)',
+                fontWeight: 600,
+                fontSize: '13px',
+                letterSpacing: '0.02em',
+                borderRadius: '10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                textDecoration: 'none',
+                transition: 'background 0.3s',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.background = '#a87650')}
+              onMouseLeave={e => (e.currentTarget.style.background = '#c8956c')}
             >
-              &amp; 20+ more
-            </motion.span>
+              Get a Tailored Quote
+              <ArrowRight size={14} />
+            </Link>
+
+            <div
+              style={{
+                marginTop: '20px',
+                paddingTop: '20px',
+                borderTop: '1px solid rgba(255,255,255,0.08)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              <div
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '50%',
+                  background: 'rgba(200,149,108,0.16)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  color: '#c8956c',
+                  flexShrink: 0,
+                }}
+              >
+                <Shield size={15} />
+              </div>
+              <div style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.6)', lineHeight: 1.5 }}>
+                <strong style={{ color: '#fff', fontWeight: 600 }}>Trusted by ONGC, BPCL, Adani, Vedanta</strong>
+                <br />
+                &amp; 20+ corporates / PSUs across India.
+              </div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
+
+      {/* Bottom fade — blends the dark hero into the light section below instead of a hard cut */}
+      <div
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: '160px',
+          zIndex: 1,
+          background: 'linear-gradient(180deg, transparent 0%, #0a0f1c 100%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Floating stats strip */}
+      <div
+        className="container-wide"
+        style={{
+          position: 'relative',
+          zIndex: 3,
+          marginTop: '-40px',
+          marginBottom: '64px',
+        }}
+      >
+        <div
+          style={{
+            background: '#fff',
+            borderRadius: '16px',
+            padding: 'clamp(20px, 3vw, 28px) clamp(24px, 4vw, 36px)',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+            gap: '28px',
+            boxShadow: '0 24px 60px -20px rgba(10,15,28,0.18)',
+            border: '1px solid rgba(0,0,0,0.04)',
+          }}
+        >
+          {HERO_STATS.map((s) => (
+            <div key={s.label}>
+              <div
+                style={{
+                  fontFamily: 'var(--font-heading)',
+                  fontWeight: 800,
+                  fontSize: 'clamp(28px, 3vw, 40px)',
+                  color: '#0a0f1c',
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1,
+                  marginBottom: '6px',
+                }}
+              >
+                {s.val}
+              </div>
+              <div style={{ fontSize: '12.5px', color: '#0a0f1c', fontWeight: 600 }}>{s.label}</div>
+              <div style={{ fontSize: '11.5px', color: '#9ca3af', marginTop: '2px' }}>{s.detail}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <style>{`
+        @media (min-width: 1024px) {
+          .hero-grid { grid-template-columns: 1.15fr 1fr !important; }
+        }
+        @keyframes heroProgress {
+          from { transform: scaleX(0); }
+          to   { transform: scaleX(1); }
+        }
+        .hero-progress {
+          animation: heroProgress ${SLIDE_INTERVAL}ms linear forwards;
+        }
+      `}</style>
     </section>
   )
 }
