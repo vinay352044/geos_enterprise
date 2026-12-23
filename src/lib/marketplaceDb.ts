@@ -76,8 +76,14 @@ function ensureDb(): void {
 }
 
 export function getAllListings(): MarketplaceListing[] {
-  ensureDb()
+  // Reads must never write: on a read-only filesystem (Vercel) the seed write throws and every listing page 500s.
+  if (!fs.existsSync(DB_PATH)) return SEED
   return JSON.parse(fs.readFileSync(DB_PATH, 'utf-8'))
+}
+
+function writeDb(listings: MarketplaceListing[]): void {
+  ensureDb()
+  writeDb(listings)
 }
 
 export function getListingById(id: string): MarketplaceListing | undefined {
@@ -94,7 +100,7 @@ export function createListing(data: Omit<MarketplaceListing, 'id' | 'slug'>): Ma
   const slug = `${data.make.toLowerCase()}-${data.model.toLowerCase().replace(/\s+/g, '-')}-${data.year}-${id.slice(-4)}`
   const listing: MarketplaceListing = { id, slug, ...data }
   listings.push(listing)
-  fs.writeFileSync(DB_PATH, JSON.stringify(listings, null, 2))
+  writeDb(listings)
   return listing
 }
 
@@ -103,7 +109,7 @@ export function updateListing(id: string, data: Partial<MarketplaceListing>): Ma
   const idx = listings.findIndex(l => l.id === id)
   if (idx === -1) return null
   listings[idx] = { ...listings[idx], ...data }
-  fs.writeFileSync(DB_PATH, JSON.stringify(listings, null, 2))
+  writeDb(listings)
   return listings[idx]
 }
 
@@ -111,6 +117,6 @@ export function deleteListing(id: string): boolean {
   const listings = getAllListings()
   const filtered = listings.filter(l => l.id !== id)
   if (filtered.length === listings.length) return false
-  fs.writeFileSync(DB_PATH, JSON.stringify(filtered, null, 2))
+  writeDb(filtered)
   return true
 }

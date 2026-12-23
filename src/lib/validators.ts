@@ -9,7 +9,10 @@ export const indianMobileSchema = z
 export const leadFormSchema = z.object({
   customerName: z.string().min(2, 'Name must be at least 2 characters').max(100, 'Name too long').trim(),
   pickupLocation: z.string().min(3, 'Please enter pickup location').max(200, 'Location too long').trim(),
-  dropLocation: z.string().min(3, 'Please enter drop location').max(200, 'Location too long').trim(),
+  dropLocation: z.string().max(200, 'Location too long').trim().optional(),
+  email: z.union([z.literal(''), z.email('Enter a valid email').max(120)]).optional(),
+  vehicleCount: z.number().int().min(1, 'At least 1 vehicle').max(100, 'Call us for more than 100 vehicles'),
+  passengers: z.number().int().min(1).max(2000).optional(),
   tripStartDate: z.string().refine((date) => {
     if (!date) return false
     const today = new Date()
@@ -22,7 +25,11 @@ export const leadFormSchema = z.object({
   vehicleType: z.enum(['Sedan', 'SUV', 'Luxury SUV', 'Tempo Traveller', 'Minibus', 'Bus']).refine(v => v !== undefined, { message: 'Please select a vehicle type' }),
   contactNumber: indianMobileSchema,
   additionalNotes: z.string().max(500, 'Notes too long').optional(),
-})
+}).refine(
+  // ISO date and 24h time strings compare correctly as text
+  (d) => !d.tripStartDate || !d.tripEndDate || `${d.tripEndDate}T${d.tripEndTime || '23:59'}` > `${d.tripStartDate}T${d.tripStartTime || '00:00'}`,
+  { message: 'Return must be after pickup', path: ['tripEndDate'] },
+)
 
 export const otpRequestSchema = z.object({
   phone: indianMobileSchema,

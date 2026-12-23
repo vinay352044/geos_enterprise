@@ -23,6 +23,9 @@ export async function appendLeadToSheet(lead: {
   vehicleType: string
   contactNumber: string
   additionalNotes?: string
+  email?: string
+  vehicleCount: number
+  passengers?: number
 }): Promise<{ success: boolean; error?: string }> {
   const auth = getAuth()
   const sheetId = process.env.GOOGLE_SHEET_ID
@@ -36,7 +39,7 @@ export async function appendLeadToSheet(lead: {
     const sheets = google.sheets({ version: 'v4', auth })
     await sheets.spreadsheets.values.append({
       spreadsheetId: sheetId,
-      range: 'GEOS_Leads_2025!A:K',
+      range: 'GEOS_Leads_2025!A:P',
       valueInputOption: 'USER_ENTERED',
       requestBody: {
         values: [
@@ -54,6 +57,9 @@ export async function appendLeadToSheet(lead: {
             lead.contactNumber,
             lead.additionalNotes || '',
             'New',
+            lead.vehicleCount,
+            lead.passengers ?? '',
+            lead.email || '',
           ],
         ],
       },

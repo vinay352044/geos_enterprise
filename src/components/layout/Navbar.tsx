@@ -2,13 +2,20 @@
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, Phone, X } from 'lucide-react'
+import { BookOpen, CarFront, House, Mail, Menu, Phone, X, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { NAV_LINKS, PHONE_HREF } from '@/lib/constants'
 import { companyInfo } from '@/data/companyInfo'
 import { cn } from '@/lib/utils'
+
+const NAV_ICONS: Record<string, LucideIcon> = {
+  '/': House,
+  '/marketplace': CarFront,
+  '/about': BookOpen,
+  '/contact': Mail,
+}
 
 const PORTAL_URL = 'https://portal.geosenterprises.in/login'
 
@@ -63,7 +70,7 @@ export function Navbar() {
             </span>
             <span className="font-heading leading-none text-navy">
               <span className="block text-[20px] font-extrabold tracking-[-0.03em]">GEOS</span>
-              <span className="mt-1 block text-[12px] font-medium text-slate-muted">Enterprises</span>
+              <span className="mt-1 block text-sm font-medium text-slate-muted">Enterprises</span>
             </span>
           </Link>
 
@@ -76,10 +83,11 @@ export function Navbar() {
                   href={l.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex items-center border-b-[3px] border-t-[3px] border-transparent text-[15px] font-medium transition-colors',
+                    'flex items-center gap-2 border-b-[3px] border-t-[3px] border-transparent text-[15px] font-medium transition-colors',
                     active ? 'border-b-crimson text-navy' : 'text-slate hover:text-accent',
                   )}
                 >
+                  <NavIcon href={l.href} className="size-4" />
                   {l.label}
                 </Link>
               )
@@ -93,7 +101,7 @@ export function Navbar() {
               rel="noopener noreferrer"
               className="hidden text-[15px] font-medium text-slate hover:text-accent lg:block"
             >
-              Client login
+              Login
             </a>
             <Link href="/#call-basis-form" className="btn btn-navy hidden lg:inline-flex">
               Request a vehicle
@@ -158,10 +166,11 @@ export function Navbar() {
                       onClick={() => setMobileOpen(false)}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'border-b border-line py-4 font-heading text-[20px] font-bold',
+                        'flex items-center gap-3 border-b border-line py-4 font-heading text-[20px] font-bold',
                         active ? 'text-crimson' : 'text-navy',
                       )}
                     >
+                      <NavIcon href={l.href} className="size-5" />
                       {l.label}
                     </Link>
                   )
@@ -172,7 +181,7 @@ export function Navbar() {
                   rel="noopener noreferrer"
                   className="py-4 text-[16px] font-medium text-slate"
                 >
-                  Client login
+                  Login
                 </a>
               </nav>
               <div className="mt-auto flex flex-col gap-3">
@@ -190,4 +199,9 @@ export function Navbar() {
       </AnimatePresence>
     </>
   )
+}
+
+function NavIcon({ href, className }: { href: string; className: string }) {
+  const Icon = NAV_ICONS[href]
+  return Icon ? <Icon className={className} aria-hidden /> : null
 }

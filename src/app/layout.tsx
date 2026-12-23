@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Montserrat, Roboto, Roboto_Condensed } from 'next/font/google'
+import { Inter, Roboto_Condensed } from 'next/font/google'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
@@ -15,8 +15,7 @@ import { FloatingWidgets } from '@/components/layout/FloatingWidgets'
 import { SEO_DEFAULTS } from '@/lib/constants'
 import './globals.css'
 
-const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat', display: 'swap' })
-const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto', display: 'swap' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const robotoCondensed = Roboto_Condensed({
   subsets: ['latin'],
   variable: '--font-roboto-condensed',
@@ -101,7 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${roboto.variable} ${robotoCondensed.variable}`}
+      className={`${inter.variable} ${robotoCondensed.variable}`}
     >
       <head>
         <script

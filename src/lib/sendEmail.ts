@@ -15,6 +15,9 @@ export async function sendLeadEmail(lead: {
   tripEndTime: string
   vehicleType: string
   additionalNotes?: string
+  email?: string
+  vehicleCount: number
+  passengers?: number
 }): Promise<{ success: boolean; error?: string }> {
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
@@ -38,12 +41,15 @@ export async function sendLeadEmail(lead: {
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; width: 40%; color: #334155;">Customer Name</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.customerName}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Mobile</td><td style="padding: 10px; border: 1px solid #E2E8F0;">+91-${lead.contactNumber}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Pickup</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.pickupLocation}</td></tr>
-      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Drop</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.dropLocation}</td></tr>
+      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Drop</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.dropLocation || '—'}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Trip Start Date</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${formattedStartDate}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Trip End Date</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${formattedEndDate}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Start Time</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.tripStartTime}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">End Time</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.tripEndTime}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Vehicle Type</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.vehicleType}</td></tr>
+      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Vehicles</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.vehicleCount}</td></tr>
+      ${lead.passengers ? `<tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Passengers</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.passengers}</td></tr>` : ''}
+      ${lead.email ? `<tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Email</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.email}</td></tr>` : ''}
       ${lead.additionalNotes ? `<tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Notes</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.additionalNotes}</td></tr>` : ''}
     </table>
     <div style="margin-top: 24px; padding: 16px; background: #FFF7ED; border-radius: 6px; border: 1px solid #FED7AA;">

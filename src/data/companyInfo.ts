@@ -14,10 +14,12 @@ export const companyInfo = {
     full: '507 Aagam Avenue, Near Adani Gas Station, Motera Cross Road, Sabarmati, Ahmedabad - 380005',
   },
   gst: '24AASFG7969G1ZQ',
-  cin: 'U60220HR2009PTC012345',
-  establishedYear: 2009,
+  // From the 30 March 2026 site (f7e2b07): founded 1988 by George Varghese, Ahmedabad.
+  // No CIN: the GSTIN marks GEOS as a partnership firm, which has none.
+  establishedYear: 1988,
+  founder: 'George Varghese',
   fleetSize: 500,
-  yearsOfService: 15,
+  yearsOfService: 35,
   corporateClients: 25,
   social: {
     linkedin: 'https://linkedin.com/company/geos-enterprises',

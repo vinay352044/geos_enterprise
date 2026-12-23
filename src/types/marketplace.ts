@@ -18,5 +18,7 @@ export interface MarketplaceListing {
   description: string
   features: string[]
   images: string[]
+  /** Set when images[0] is a stock photo of the model, not this vehicle: shown as a caption */
+  representativePhotoCredit?: string
   specifications: Record<string, string>
 }

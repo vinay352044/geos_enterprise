@@ -1,121 +1,167 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { ArrowRight, Phone } from 'lucide-react'
+import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'framer-motion'
+import { ArrowRight, Pause, Phone, Play } from 'lucide-react'
 import { NumberPlate } from '@/components/ui/NumberPlate'
-import { useAppDispatch } from '@/store'
-import { setPrefilledVehicleType, setTripDraft } from '@/store/slices/formSlice'
-import { PHONE_HREF, VEHICLE_CATEGORIES } from '@/lib/constants'
+import { PHONE_HREF } from '@/lib/constants'
 import { companyInfo } from '@/data/companyInfo'
 
-// Toyota Innova Crysta on an Indian highway
-const HERO_PHOTO = 'https://images.unsplash.com/photo-1627927141576-0256f4c21ab1?w=1920&q=75&auto=format'
+const W = 'https://upload.wikimedia.org/wikipedia/commons/thumb'
+// Wikimedia Commons photos taken in India; credits listed in the footer of this section
+const SLIDES = [
+  {
+    src: `${W}/0/05/Ambulance_-_Force_Motors_-_Traveller_-_Kolkata_2015-02-06_5788.JPG/1920px-Ambulance_-_Force_Motors_-_Traveller_-_Kolkata_2015-02-06_5788.JPG`,
+    alt: 'Government ambulance with a yellow commercial plate',
+    label: 'Ambulances',
+    credit: 'Biswarup Ganguly, CC BY 3.0',
+  },
+  {
+    src: `${W}/8/87/Toyota_Innova_Crysta_2.4_Z_front_right.jpg/1920px-Toyota_Innova_Crysta_2.4_Z_front_right.jpg`,
+    alt: 'Toyota Innova Crysta in India',
+    label: 'SUVs and sedans',
+    credit: 'Premnath Kudva, CC BY-SA 4.0',
+  },
+  {
+    src: `${W}/6/61/Force_Traveller%2C_Leh-Manali_Highway.jpg/1920px-Force_Traveller%2C_Leh-Manali_Highway.jpg`,
+    alt: 'Force Traveller with a yellow taxi plate',
+    label: 'Travellers',
+    credit: 'Yann Forget, CC BY-SA 3.0',
+  },
+]
+const SLIDE_MS = 6000
+
+// Figures from the 30 March 2026 site (f7e2b07)
+const STATS = [
+  { value: 500, suffix: '+', label: 'Fleet vehicles' },
+  { value: 35, suffix: '+', label: 'Years of service' },
+  { value: 100, suffix: '%', label: 'Taxi plated' },
+  { value: 25, suffix: '+', label: 'Corporate clients' },
+]
+
+function CountUp({ to, suffix }: { to: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const inView = useInView(ref, { once: true })
+  const still = useReducedMotion()
+  const [n, setN] = useState(still ? to : 0)
+  useEffect(() => {
+    if (!inView || still) return
+    const c = animate(0, to, { duration: 1.6, ease: 'easeOut', onUpdate: (v) => setN(Math.round(v)) })
+    return () => c.stop()
+  }, [inView, still, to])
+  return (
+    <span ref={ref}>
+      {n}
+      {suffix}
+    </span>
+  )
+}
 
 export function HeroSection() {
-  const dispatch = useAppDispatch()
-  const [trip, setTrip] = useState({ pickup: '', drop: '', vehicle: '', date: '' })
+  const still = useReducedMotion()
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
 
-  const update =
-    (key: keyof typeof trip) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setTrip((t) => ({ ...t, [key]: e.target.value }))
+  useEffect(() => {
+    if (paused || still) return
+    const t = setTimeout(() => setI((x) => (x + 1) % SLIDES.length), SLIDE_MS)
+    return () => clearTimeout(t)
+  }, [i, paused, still])
 
-  const startRequest = (e: React.FormEvent) => {
-    e.preventDefault()
-    dispatch(
-      setTripDraft({ pickupLocation: trip.pickup, dropLocation: trip.drop, tripStartDate: trip.date }),
-    )
-    if (trip.vehicle) dispatch(setPrefilledVehicleType(trip.vehicle))
-    document.getElementById('call-basis-form')?.scrollIntoView({ behavior: 'smooth' })
-  }
+  const slide = SLIDES[i]
 
   return (
-    <section id="home" className="on-navy relative bg-navy-dark">
-      <div className="relative overflow-hidden">
-        <div className="relative h-[230px] overflow-hidden sm:h-[320px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[59%]">
+    <section id="home" className="container-wide bg-white pb-10 pt-3 sm:pt-5">
+      <div className="on-navy relative overflow-hidden rounded-3xl bg-navy-dark">
+        <AnimatePresence initial={false}>
           <motion.div
-            initial={{ x: -48 }}
-            animate={{ x: 0 }}
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-y-0 -left-12 right-0"
+            key={slide.src}
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.2 }}
           >
-            <Image
-              src={HERO_PHOTO}
-              alt="Toyota Innova Crysta driving on a highway"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 70vw"
-              className="object-cover object-[0%_62%] brightness-110 saturate-[1.25]"
-            />
+            <motion.div
+              className="absolute inset-0"
+              initial={{ scale: 1 }}
+              animate={{ scale: still ? 1 : 1.08 }}
+              transition={{ duration: SLIDE_MS / 1000 + 1.2, ease: 'linear' }}
+            >
+              <Image src={slide.src} alt={slide.alt} fill priority={i === 0} sizes="100vw" className="object-cover" />
+            </motion.div>
           </motion.div>
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-navy-dark to-transparent to-40% lg:hidden"
-          />
-          <div
-            aria-hidden
-            className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-navy-dark)_0%,rgb(10_31_69/0.86)_8%,rgb(10_31_69/0.55)_18%,rgb(10_31_69/0.22)_30%,rgb(10_31_69/0.06)_42%,transparent_55%)] lg:block"
-          />
-        </div>
+        </AnimatePresence>
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-r from-navy-dark via-navy-dark/75 to-navy-dark/10"
+        />
 
-        <div className="container-wide relative pb-12 pt-6 lg:flex lg:min-h-[600px] lg:flex-col lg:justify-center lg:pb-36 lg:pt-16">
-          <div className="max-w-[620px]">
-            <NumberPlate size="lg" className="mb-7 lg:mb-9">
+        <div className="relative grid gap-10 px-6 pb-28 pt-14 sm:px-12 lg:min-h-[620px] lg:items-center lg:pb-36">
+          <motion.div
+            initial={still ? false : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-[640px]"
+          >
+            <NumberPlate size="md" className="mb-6">
               100% Taxi Plated
             </NumberPlate>
-            <h1 className="text-white">Contract fleet, ready for audit.</h1>
-            <p className="mt-6 max-w-[500px] text-[18px] leading-relaxed text-white/80">
-              500+ commercially registered sedans, SUVs, travellers and buses for PSUs, government
-              departments and companies across India. Run from Ahmedabad since 1988.
+            <h1 className="text-white">Fleet solutions for India&apos;s infrastructure giants.</h1>
+            <p className="mt-5 max-w-[520px] text-[18px] leading-relaxed text-white/85">
+              Vehicles for PSUs, government bodies and companies. Every vehicle 100% commercially plated, no exceptions.
             </p>
-            <a
-              href={PHONE_HREF}
-              className="mt-8 inline-flex items-center gap-3 font-heading text-[18px] font-bold text-white hover:text-plate"
-            >
-              <Phone size={18} className="text-plate" aria-hidden />
-              {companyInfo.phone}
-              <span className="font-body text-[14px] font-normal text-white/70">open 24×7</span>
-            </a>
-          </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <a href="#call-basis-form" className="btn btn-plate min-h-[52px] px-7 text-[16px]">
+                Request a vehicle
+                <ArrowRight size={18} aria-hidden />
+              </a>
+              <a
+                href={PHONE_HREF}
+                className="inline-flex items-center gap-2 font-heading text-[17px] font-bold text-white hover:text-plate"
+              >
+                <Phone size={18} className="text-plate" aria-hidden />
+                {companyInfo.phone}
+              </a>
+            </div>
+
+            <div className="mt-10 flex items-center gap-3">
+              {SLIDES.map((s, n) => (
+                <button
+                  key={s.src}
+                  type="button"
+                  onClick={() => setI(n)}
+                  aria-label={`Show ${s.label}`}
+                  aria-current={n === i}
+                  className={`h-1.5 rounded-full transition-all ${n === i ? 'w-10 bg-plate' : 'w-4 bg-white/40 hover:bg-white/70'}`}
+                />
+              ))}
+              <button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                aria-label={paused ? 'Play slideshow' : 'Pause slideshow'}
+                className="ml-2 grid size-8 place-items-center rounded-full border border-white/40 text-white hover:bg-white/10"
+              >
+                {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
+              </button>
+            </div>
+          </motion.div>
         </div>
       </div>
 
-      {/* First step of the booking form; carries over to the full request below */}
-      <div className="relative bg-gradient-to-b from-navy-dark from-50% to-white to-50% lg:-mt-20 lg:bg-none">
-        <div className="container-wide lg:translate-y-1/2">
-          <form
-            onSubmit={startRequest}
-            aria-label="Start a vehicle request"
-            className="grid gap-4 rounded-xl bg-white p-5 shadow-lift ring-1 ring-line sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.9fr_0.8fr_auto] lg:items-end lg:p-6"
+      <div className="relative z-10 mx-auto -mt-16 grid max-w-[1240px] grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_-20px_rgba(13,43,94,0.35)] ring-1 ring-line lg:grid-cols-4">
+        {STATS.map((s, n) => (
+          <div
+            key={s.label}
+            className={`px-6 py-6 sm:px-8 ${n ? 'border-line lg:border-l' : ''} ${n % 2 ? 'border-l' : ''} ${n > 1 ? 'border-t lg:border-t-0' : ''}`}
           >
-            <div>
-              <label htmlFor="hero-pickup" className="field-label">Pickup</label>
-              <input id="hero-pickup" className="field" placeholder="City or site" value={trip.pickup} onChange={update('pickup')} />
-            </div>
-            <div>
-              <label htmlFor="hero-drop" className="field-label">Drop</label>
-              <input id="hero-drop" className="field" placeholder="City or site" value={trip.drop} onChange={update('drop')} />
-            </div>
-            <div className="hidden sm:block">
-              <label htmlFor="hero-vehicle" className="field-label">Vehicle</label>
-              <select id="hero-vehicle" className="field" value={trip.vehicle} onChange={update('vehicle')}>
-                <option value="">Not sure yet</option>
-                {VEHICLE_CATEGORIES.filter((c) => c !== 'All').map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-            <div className="hidden sm:block">
-              <label htmlFor="hero-date" className="field-label">Start date</label>
-              <input id="hero-date" type="date" className="field" value={trip.date} onChange={update('date')} />
-            </div>
-            <button type="submit" className="btn btn-navy sm:col-span-2 lg:col-span-1">
-              Continue
-              <ArrowRight size={16} aria-hidden />
-            </button>
-          </form>
-        </div>
+            <p className="font-heading text-3xl font-extrabold text-navy sm:text-4xl">
+              <CountUp to={s.value} suffix={s.suffix} />
+            </p>
+            <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-slate-muted">{s.label}</p>
+          </div>
+        ))}
       </div>
     </section>
   )

@@ -19,11 +19,8 @@ export const marketplaceListings: MarketplaceListing[] = [
     description:
       'Well-maintained Innova Crysta from our own fleet. Service records available. All documents clean.',
     features: ['Dual Zone AC', 'GPS Tracker', 'First Aid Kit', 'Fire Extinguisher'],
-    images: [
-      '/images/marketplace/innova-2019-1.jpg',
-      '/images/marketplace/innova-2019-2.jpg',
-      '/images/marketplace/innova-2019-3.jpg',
-    ],
+    images: ['https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Toyota_Innova_Crysta_2.4_Z_front_right.jpg/1920px-Toyota_Innova_Crysta_2.4_Z_front_right.jpg'],
+    representativePhotoCredit: 'Premnath Kudva, CC BY-SA 4.0',
     specifications: {
       Make: 'Toyota',
       Model: 'Innova Crysta 2.4 GX',
@@ -54,11 +51,8 @@ export const marketplaceListings: MarketplaceListing[] = [
     taxiPlated: true,
     description: 'Lightly used Fortuner with full service history. Premium condition. Ideal for executives.',
     features: ['Leather Seats', 'Sunroof', 'JBL Audio', 'GPS', 'Reverse Camera'],
-    images: [
-      '/images/marketplace/fortuner-2020-1.jpg',
-      '/images/marketplace/fortuner-2020-2.jpg',
-      '/images/marketplace/fortuner-2020-3.jpg',
-    ],
+    images: ['https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/2018_Toyota_Fortuner_2.4_TRD_Sportivo%2C_Ciater%2C_Subang.jpg/1920px-2018_Toyota_Fortuner_2.4_TRD_Sportivo%2C_Ciater%2C_Subang.jpg'],
+    representativePhotoCredit: 'Alex Neman, CC BY-SA 4.0',
     specifications: {
       Make: 'Toyota',
       Model: 'Fortuner 4x2 MT',
@@ -89,11 +83,8 @@ export const marketplaceListings: MarketplaceListing[] = [
     description:
       'High roof 12-seater with push-back seats. Suitable for corporate groups and site visits.',
     features: ['Roof AC', 'Push Back Seats', 'Music System', 'Curtains'],
-    images: [
-      '/images/marketplace/tempo-2020-1.jpg',
-      '/images/marketplace/tempo-2020-2.jpg',
-      '/images/marketplace/tempo-2020-3.jpg',
-    ],
+    images: ['https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Force_Traveller%2C_Leh-Manali_Highway.jpg/1920px-Force_Traveller%2C_Leh-Manali_Highway.jpg'],
+    representativePhotoCredit: 'Yann Forget, CC BY-SA 3.0',
     specifications: {
       Make: 'Force',
       Model: 'Traveller 3350',

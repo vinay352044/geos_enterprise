@@ -1,12 +1,12 @@
+import { Services } from '@/components/home/Services'
 import type { Metadata } from 'next'
 import { HeroSection } from '@/components/home/HeroSection'
 import { ClientStrip } from '@/components/home/ClientStrip'
-import { FleetLineup } from '@/components/home/FleetLineup'
 import { CallBasisForm } from '@/components/home/CallBasisForm'
-import { ClientCarousel } from '@/components/home/ClientCarousel'
 import { Testimonials } from '@/components/home/Testimonials'
 import { WhyChooseUs } from '@/components/home/WhyChooseUs'
 import { CTABanner } from '@/components/home/CTABanner'
+import { FAQ } from '@/components/home/FAQ'
 import { MarketplacePreview } from '@/components/home/MarketplacePreview'
 import { SEO_DEFAULTS } from '@/lib/constants'
 
@@ -21,12 +21,20 @@ export const metadata: Metadata = {
     description:
       'Car rental, contract hire & used vehicles in Ahmedabad. GEOS Enterprises — 100% commercially plated fleet serving corporates, PSUs & individuals across Gujarat.',
     url: SEO_DEFAULTS.url,
-    images: [{ url: SEO_DEFAULTS.ogImage, width: 1200, height: 630, alt: 'GEOS Enterprises — Car Rental & Fleet Solutions Ahmedabad' }],
+    images: [
+      {
+        url: SEO_DEFAULTS.ogImage,
+        width: 1200,
+        height: 630,
+        alt: 'GEOS Enterprises — Car Rental & Fleet Solutions Ahmedabad',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Car Rental, Contract Hire & Used Vehicles | GEOS Ahmedabad',
-    description: 'Car rental, contract hire & used vehicles in Ahmedabad. 100% commercially plated fleet across Gujarat.',
+    description:
+      'Car rental, contract hire & used vehicles in Ahmedabad. 100% commercially plated fleet across Gujarat.',
   },
 }
 
@@ -35,12 +43,12 @@ export default function HomePage() {
     <>
       <HeroSection />
       <ClientStrip />
-      <FleetLineup />
+      <Services />
       <CallBasisForm />
       <MarketplacePreview />
-      <ClientCarousel />
       <WhyChooseUs />
       <Testimonials />
+      <FAQ />
       <CTABanner />
     </>
   )

@@ -13,7 +13,7 @@ export function CTABanner() {
       <Image src={PHOTO} alt="" fill sizes="100vw" className="object-cover object-[50%_72%]" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/75 to-navy-deep/5" />
       <div className="container-wide relative py-20 lg:py-28">
-        <h2 className="max-w-[620px] text-white">One sedan for a week, or forty vehicles across three states.</h2>
+        <h2 className="max-w-[620px] text-white">Need vehicles for your team?</h2>
         <p className="mt-5 max-w-[480px] text-[17px] leading-relaxed text-white/85">
           Send the requirement and a fleet specialist will call you within 2 hours.
         </p>

@@ -3,8 +3,8 @@
 import { createTheme } from '@mui/material/styles'
 
 // Loaded with next/font in app/layout.tsx
-const HEADING_FONT = 'var(--font-montserrat), sans-serif'
-const BODY_FONT = 'var(--font-roboto), sans-serif'
+const HEADING_FONT = 'var(--font-inter), sans-serif'
+const BODY_FONT = 'var(--font-inter), sans-serif'
 
 export const geosTheme = createTheme({
   palette: {

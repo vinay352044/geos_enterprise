@@ -22,7 +22,7 @@
       "Fire Extinguisher"
     ],
     "images": [
-      "https://imgd.aeplcdn.com/664x374/n/cw/ec/51435/innova-crysta-exterior-right-front-three-quarter-2.jpeg"
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Toyota_Innova_Crysta_2.4_Z_front_right.jpg/1920px-Toyota_Innova_Crysta_2.4_Z_front_right.jpg"
     ],
     "specifications": {
       "Make": "Toyota",
@@ -35,7 +35,8 @@
       "Seating": "7 Passengers",
       "Condition": "Good",
       "Service History": "Available"
-    }
+    },
+    "representativePhotoCredit": "Premnath Kudva, CC BY-SA 4.0"
   },
   {
     "id": "m002",
@@ -61,7 +62,7 @@
       "Reverse Camera"
     ],
     "images": [
-      "https://imgd.aeplcdn.com/664x374/n/cw/ec/44709/fortuner-exterior-right-front-three-quarter-2.jpeg"
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/2018_Toyota_Fortuner_2.4_TRD_Sportivo%2C_Ciater%2C_Subang.jpg/1920px-2018_Toyota_Fortuner_2.4_TRD_Sportivo%2C_Ciater%2C_Subang.jpg"
     ],
     "specifications": {
       "Make": "Toyota",
@@ -73,7 +74,8 @@
       "Engine": "2755cc Diesel",
       "Seating": "7 Passengers",
       "Condition": "Excellent"
-    }
+    },
+    "representativePhotoCredit": "Alex Neman, CC BY-SA 4.0"
   },
   {
     "id": "m003",
@@ -98,7 +100,7 @@
       "Curtains"
     ],
     "images": [
-      "https://imgd.aeplcdn.com/664x374/n/cw/ec/136871/traveller-exterior-right-front-three-quarter-3.jpeg"
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Force_Traveller%2C_Leh-Manali_Highway.jpg/1920px-Force_Traveller%2C_Leh-Manali_Highway.jpg"
     ],
     "specifications": {
       "Make": "Force",
@@ -110,7 +112,8 @@
       "Engine": "2596cc Diesel",
       "Seating": "12 + Driver",
       "Condition": "Good"
-    }
+    },
+    "representativePhotoCredit": "Yann Forget, CC BY-SA 3.0"
   },
   {
     "id": "m1773912901015",

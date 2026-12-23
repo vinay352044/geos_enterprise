@@ -5,7 +5,7 @@ export * from './marketplace'
 export interface Client {
   id: string
   name: string
-  logoPath: string
+  logoPath: string | null // null = text wordmark (NCLT: only official mark is the State Emblem)
   category: 'Government/PSU' | 'Private/Foundation'
   description?: string
 }

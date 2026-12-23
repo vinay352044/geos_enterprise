@@ -1,61 +1,144 @@
-import { Reveal } from '@/components/ui/Reveal'
-import { cn } from '@/lib/utils'
+'use client'
 
-const LEAD = {
-  stat: '40 vehicles in two weeks',
-  quote:
-    'We needed a 40-vehicle fleet across three states within two weeks. GEOS delivered — taxi-plated, GPS-tracked, full documentation. Their dispatch team works 24×7. Genuine professionals.',
-  name: 'Operations Director',
-  role: 'Infrastructure corporation',
+import Image from 'next/image'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Card, CardContent } from '@mui/material'
+import { Reveal } from '@/components/ui/Reveal'
+
+type Testimonial = {
+  quote: string
+  name: string
+  role: string
+  photo?: string // only with the person's written consent
+  sample?: boolean // placeholder: shown in dev for layout, never in production
 }
 
-const OTHERS = [
+// Add real quotes here (name + role + consent). Gujarati typed in English is fine as-is.
+// MOCK reviews for layout only (sample: true): hidden in production. Replace with real, consented quotes.
+const TESTIMONIALS: Testimonial[] = [
   {
-    stat: '12 years on contract',
+    sample: true,
     quote:
-      'GEOS has been our fleet partner for over a decade. Their commitment to compliance and on-time deployment across our Gujarat operations has been exceptional. Every vehicle, every contract — audit-ready.',
-    name: 'Procurement Lead',
-    role: 'Major PSU, oil and gas',
+      'GEOS ma 9 varas thi gaadi chalavu chhu. Pagaar time par aave chhe ane gaadi hamesha service kareli hoy chhe.',
+    name: 'Ramesh Bhai',
+    photo: 'https://randomuser.me/api/portraits/men/32.jpg',
+    role: 'Driver, GEOS fleet',
   },
   {
-    stat: 'Running 24×7',
+    sample: true,
     quote:
-      'Running emergency response operations means zero tolerance for downtime. GEOS maintains our support fleet with complete documentation and ensures vehicles are always audit-ready for government inspection.',
-    name: 'Fleet Manager',
-    role: 'Emergency response services',
+      'On a night call the ambulance cannot fail. Ours is always fuelled, clean and on time, and the driver knows every lane in the city.',
+    name: 'Sister Priya',
+    photo: 'https://randomuser.me/api/portraits/women/44.jpg',
+    role: 'Nurse, emergency response',
+  },
+  {
+    sample: true,
+    quote: 'Roj savare 6 vage pickup, ek pan divas late nathi thayu. Plant shift ma pahochvanu tension nathi.',
+    name: 'Kiran Patel',
+    photo: 'https://randomuser.me/api/portraits/men/75.jpg',
+    role: 'Plant staff, daily commute',
+  },
+  {
+    sample: true,
+    quote: 'Every vehicle comes with its permit, insurance and fitness papers ready. Audit time is easy for us now.',
+    name: 'Anil Mehta',
+    photo: 'https://randomuser.me/api/portraits/men/52.jpg',
+    role: 'Admin, PSU site office',
   },
 ]
 
-export function Testimonials() {
-  return (
-    <section className="section-py bg-white">
-      <div className="container-wide grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
-        <Reveal>
-          <figure>
-            <h2 className="text-accent">{LEAD.stat}</h2>
-            <blockquote className="mt-6 max-w-[640px] font-heading text-[21px] font-medium leading-[1.5] tracking-[-0.01em] text-navy sm:text-[26px]">
-              {LEAD.quote}
-            </blockquote>
-            <figcaption className="mt-7 text-[15px]">
-              <span className="block font-bold text-navy">{LEAD.name}</span>
-              <span className="text-slate-muted">{LEAD.role}</span>
-            </figcaption>
-          </figure>
-        </Reveal>
+const SHOWN = TESTIMONIALS.filter((t) => !t.sample || process.env.NODE_ENV !== 'production')
 
-        <Reveal delay={0.1} className="lg:border-l lg:border-line lg:pl-12">
-          {OTHERS.map((t, i) => (
-            <figure key={t.name} className={cn(i > 0 && 'mt-9 border-t border-line pt-9')}>
-              <h3>{t.stat}</h3>
-              <blockquote className="mt-3 text-[16px] leading-relaxed text-slate">{t.quote}</blockquote>
-              <figcaption className="mt-4 text-[14px]">
-                <span className="font-bold text-navy">{t.name}</span>
-                <span className="text-slate-muted">, {t.role}</span>
-              </figcaption>
-            </figure>
-          ))}
+const initials = (s: string) =>
+  s
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+
+export function Testimonials() {
+  const still = useReducedMotion()
+  if (SHOWN.length === 0) return null
+
+  return (
+    <section className="section-py bg-white" aria-labelledby="testimonials-title">
+      <div className="container-wide">
+        <Reveal className="max-w-2xl">
+          <h2 id="testimonials-title" className="text-navy">
+            People who ride with GEOS
+          </h2>
+          <p className="mt-3 text-lg text-slate-muted">Drivers, crews, commuters and the teams who hire us.</p>
         </Reveal>
       </div>
+
+      {/* ponytail: same CSS marquee as Services (globals .animate-scroll); pauses on hover, static under reduced motion */}
+      <motion.div
+        initial={still ? false : { opacity: 0, y: 48 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="mt-10 overflow-hidden py-6 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+      >
+        <ul
+          className="animate-scroll flex w-max gap-6 hover:[animation-play-state:paused]"
+          style={{ '--animation-duration': '50s' } as React.CSSProperties}
+        >
+          {[...SHOWN, ...SHOWN].map((t, i) => (
+            <li
+              key={i}
+              data-cloned={i >= SHOWN.length || undefined}
+              aria-hidden={i >= SHOWN.length || undefined}
+              className="w-[320px] shrink-0 sm:w-[440px]"
+            >
+              <Card
+                variant="outlined"
+                sx={{
+                  height: '100%',
+                  borderRadius: 4,
+                  borderColor: 'divider',
+                  boxShadow: '0 1px 2px rgba(13,43,94,0.06), 0 8px 24px -12px rgba(13,43,94,0.18)',
+                  transition: 'transform .3s, box-shadow .3s',
+                  '&:hover': {
+                    transform: 'translateY(-6px)',
+                    boxShadow: '0 2px 4px rgba(13,43,94,0.06), 0 28px 48px -20px rgba(13,43,94,0.4)',
+                  },
+                }}
+              >
+                <CardContent sx={{ p: { xs: 3, sm: 4 }, height: '100%' }}>
+                  <figure className="flex h-full flex-col">
+                    <figcaption className="flex items-center gap-4">
+                      {t.photo ? (
+                        <Image
+                          src={t.photo}
+                          alt=""
+                          width={64}
+                          height={64}
+                          className="size-16 rounded-full object-cover ring-4 ring-mist"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden
+                          className="grid size-16 shrink-0 place-items-center rounded-full bg-navy font-heading text-lg font-bold text-white"
+                        >
+                          {initials(t.name)}
+                        </span>
+                      )}
+                      <span>
+                        <span className="block text-lg font-bold text-navy">{t.name}</span>
+                        <span className="block text-slate-muted">{t.role}</span>
+                      </span>
+                    </figcaption>
+                    <blockquote className="mt-6 flex-1 border-t border-line pt-6 text-[18px] leading-relaxed text-navy">
+                      {t.quote}
+                    </blockquote>
+                  </figure>
+                </CardContent>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </motion.div>
     </section>
   )
 }
