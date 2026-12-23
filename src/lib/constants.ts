@@ -33,6 +33,8 @@ export const COMPANY = {
   address: '507 Aagam Avenue, Near Adani Gas Station, Motera Cross Road, Sabarmati, Ahmedabad - 380005',
 } as const
 
+export const PHONE_HREF = `tel:+${COMPANY.phone.replace(/\D/g, '')}`
+
 export const WHATSAPP_BASE = `https://wa.me/${COMPANY.whatsapp}?text=`
 
 export function getWhatsAppInquiryUrl(vehicleName: string, listingId: string): string {

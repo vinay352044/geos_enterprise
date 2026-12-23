@@ -25,5 +25,5 @@ export const companyInfo = {
     facebook: 'https://facebook.com/geosenterprises',
   },
   mapEmbedUrl:
-    'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3507.0!2d77.0!3d28.5!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjg!5e0!3m2!1sen!2sin!4v1234567890',
+    'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1sAagam+Avenue,+Motera+Cross+Road,+Sabarmati,+Ahmedabad+380005!6i15',
 } as const

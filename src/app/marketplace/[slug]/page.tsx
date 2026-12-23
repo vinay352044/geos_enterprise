@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
 import Link from 'next/link'
-import { Table, TableBody, TableCell, TableRow, Chip } from '@mui/material'
-import { ArrowLeft, MessageCircle, Phone, BadgeCheck } from 'lucide-react'
+import { ArrowLeft, Check, MessageCircle, Phone } from 'lucide-react'
+import { ListingGallery } from '@/components/marketplace/ListingGallery'
+import { ComplianceBadge } from '@/components/ui/ComplianceBadge'
 import { getListingBySlug } from '@/lib/marketplaceDb'
+import { getListingCategory } from '@/lib/fleet'
 import { formatCurrency, formatKm } from '@/lib/utils'
-import { getWhatsAppInquiryUrl } from '@/lib/constants'
-import { companyInfo } from '@/data/companyInfo'
+import { getWhatsAppInquiryUrl, PHONE_HREF } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,153 +25,75 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-const PLACEHOLDER = '/images/vehicle-placeholder.svg'
-
 export default async function ListingDetailPage({ params }: Props) {
   const { slug } = await params
   const listing = getListingBySlug(slug)
   if (!listing) notFound()
 
-  const whatsappUrl = getWhatsAppInquiryUrl(
-    `${listing.make} ${listing.model} (${listing.year})`,
-    listing.id,
-  )
-
-  const conditionColors: Record<string, { bg: string; text: string }> = {
-    Excellent: { bg: '#f0fdf4', text: '#1a7a42' },
-    Good: { bg: '#f0f5ff', text: '#3366ff' },
-    Fair: { bg: '#fffbeb', text: '#b45309' },
-  }
-  const cond = conditionColors[listing.condition] || conditionColors.Good
-
-  const mainImage = listing.images[0] || PLACEHOLDER
+  const name = `${listing.make} ${listing.model}`
+  const whatsappUrl = getWhatsAppInquiryUrl(`${name} (${listing.year})`, listing.id)
+  const hasPrice = !listing.callForPrice && !!listing.price
 
   return (
-    <>
-      {/* Top bar */}
-      <div style={{ background: '#0a0f1c', paddingTop: 'clamp(80px, 10vw, 120px)', paddingBottom: '24px' }}>
-        <div className="container-wide">
-          <Link
-            href="/marketplace"
-            className="inline-flex items-center gap-2 font-body text-sm font-medium transition-colors"
-            style={{ color: 'rgba(255,255,255,0.5)' }}
-            onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => { (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.9)' }}
-            onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => { (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.5)' }}
-          >
-            <ArrowLeft size={14} strokeWidth={1.5} />
-            Back to Marketplace
-          </Link>
-        </div>
-      </div>
+    <section className="bg-white pb-20 pt-8 lg:pb-28">
+      <div className="container-wide">
+        <Link href="/marketplace" className="inline-flex items-center gap-2 py-2 text-[15px] font-medium text-accent hover:underline">
+          <ArrowLeft size={16} aria-hidden />
+          All vehicles
+        </Link>
 
-      <section className="section-py bg-[#fafaf8]">
-        <div className="container-wide">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
-            {/* Images */}
-            <div>
-              <div className="relative h-80 bg-[#f5f3f0] rounded-xl overflow-hidden mb-3">
-                <Image
-                  src={mainImage}
-                  alt={`${listing.year} ${listing.make} ${listing.model} — GEOS Enterprises Marketplace`}
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  unoptimized={mainImage.startsWith('http')}
-                />
-              </div>
-              {listing.images.length > 1 && (
-                <div className="grid grid-cols-3 gap-2">
-                  {listing.images.slice(1).map((img, i) => (
-                    <div key={i} className="relative h-24 bg-[#f5f3f0] rounded-lg overflow-hidden">
-                      <Image
-                        src={img}
-                        alt={`${listing.make} ${listing.model} view ${i + 2}`}
-                        fill
-                        className="object-cover"
-                        sizes="200px"
-                        unoptimized={img.startsWith('http')}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
+        <div className="mt-5 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+          <ListingGallery
+            images={listing.images}
+            name={`${listing.year} ${name}`}
+            category={getListingCategory(listing)}
+          />
+
+          <div>
+            {listing.taxiPlated && <ComplianceBadge size="medium" />}
+            <h1 className="mt-5 text-[clamp(28px,3.2vw,42px)]">{name}</h1>
+            <p className="mt-3 text-[17px] text-slate-muted">
+              {listing.year} model, {formatKm(listing.kmDriven)} driven, {listing.condition.toLowerCase()} condition
+            </p>
+            <p className="mt-6 font-heading text-[34px] font-extrabold tracking-[-0.03em] text-navy">
+              {hasPrice ? formatCurrency(listing.price!) : 'Price on call'}
+            </p>
+            <p className="mt-5 text-[17px] leading-relaxed">{listing.description}</p>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-navy min-h-[54px]">
+                <MessageCircle size={18} aria-hidden />
+                Ask on WhatsApp
+              </a>
+              <a href={PHONE_HREF} className="btn btn-outline min-h-[54px]">
+                <Phone size={17} aria-hidden />
+                Call
+              </a>
             </div>
 
-            {/* Details */}
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-4">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-body font-medium text-white bg-[#1a7a42]">
-                  <BadgeCheck size={11} strokeWidth={1.5} />
-                  Certified Taxi Plate
-                </div>
-                <Chip
-                  label={listing.condition}
-                  size="small"
-                  sx={{ backgroundColor: cond.bg, color: cond.text, fontFamily: '"Inter", sans-serif', fontWeight: 500, fontSize: '12px', borderRadius: '8px' }}
-                />
-              </div>
-
-              <h1 className="font-heading font-bold mb-1" style={{ color: '#0a0f1c', fontSize: 'clamp(24px, 3vw, 36px)', letterSpacing: '-0.02em' }}>
-                {listing.make} {listing.model}
-              </h1>
-              <p className="font-body text-[15px] mb-3" style={{ color: '#6b7280' }}>
-                {listing.year} &middot; {formatKm(listing.kmDriven)}
-              </p>
-
-              <div className="mb-6">
-                {listing.callForPrice || !listing.price ? (
-                  <span className="font-heading font-bold text-2xl" style={{ color: '#0a0f1c' }}>Call for Price</span>
-                ) : (
-                  <span className="font-heading font-extrabold text-2xl" style={{ color: '#0a0f1c', letterSpacing: '-0.02em' }}>
-                    {formatCurrency(listing.price)}
-                  </span>
-                )}
-              </div>
-
-              <p className="font-body text-[15px] leading-relaxed mb-6" style={{ color: '#6b7280' }}>
-                {listing.description}
-              </p>
-
-              <div className="border border-black/[0.04] rounded-xl overflow-hidden mb-6">
-                <Table size="small">
-                  <TableBody>
-                    {Object.entries(listing.specifications).map(([key, value], idx) => (
-                      <TableRow key={key} sx={{ backgroundColor: idx % 2 === 0 ? '#fafaf8' : '#ffffff' }}>
-                        <TableCell sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 500, color: '#0a0f1c', width: '40%', py: 1.5, borderColor: 'rgba(0,0,0,0.04)', fontSize: '13px' }}>
-                          {key}
-                        </TableCell>
-                        <TableCell sx={{ fontFamily: '"Inter", sans-serif', color: '#6b7280', py: 1.5, borderColor: 'rgba(0,0,0,0.04)', fontSize: '13px' }}>
-                          {value}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-[#1a7a42] text-white font-heading font-semibold text-[14px] px-6 py-3.5 rounded-lg hover:bg-[#15633a] transition-colors flex-1"
-                >
-                  <MessageCircle size={16} strokeWidth={1.5} />
-                  Inquire on WhatsApp
-                </a>
-                <a
-                  href={`tel:${companyInfo.phone.replace(/\D/g, '')}`}
-                  className="inline-flex items-center justify-center gap-2 border border-[#e5e2dd] text-[#0a0f1c] font-heading font-semibold text-[14px] px-6 py-3.5 rounded-lg hover:bg-[#f5f3f0] transition-colors"
-                >
-                  <Phone size={16} strokeWidth={1.5} />
-                  Call Us
-                </a>
-              </div>
-            </div>
+            {listing.features.length > 0 && (
+              <ul className="mt-9 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                {listing.features.map((f) => (
+                  <li key={f} className="flex items-center gap-2.5">
+                    <Check size={17} className="flex-shrink-0 text-success" aria-hidden />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
-      </section>
-    </>
+
+        <h2 className="mt-16 text-[28px] lg:mt-20">Specifications</h2>
+        <dl className="mt-6 border-t-2 border-navy sm:columns-2 sm:gap-12">
+          {Object.entries(listing.specifications).map(([key, value]) => (
+            <div key={key} className="flex break-inside-avoid justify-between gap-6 border-b border-line py-3.5">
+              <dt className="text-slate-muted">{key}</dt>
+              <dd className="text-right font-medium text-navy">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
   )
 }

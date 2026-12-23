@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { SEO_DEFAULTS } from '@/lib/constants'
 
 export const metadata: Metadata = {
@@ -10,19 +11,13 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <>
-      <section style={{ background: '#0a0f1c', paddingTop: 'clamp(120px, 14vw, 180px)', paddingBottom: 'clamp(40px, 4vw, 64px)' }}>
+      <PageHeader title="Privacy policy" />
+
+      <section className="section-py bg-white">
         <div className="container-wide">
-          <h1 className="font-heading font-extrabold text-white" style={{ fontSize: 'clamp(32px, 4vw, 48px)', letterSpacing: '-0.03em' }}>
-            Privacy Policy
-          </h1>
-        </div>
-      </section>
+          <p className="mb-10 text-[15px] text-slate-muted">Last updated: March 2025</p>
 
-      <section className="section-py bg-[#fafaf8]">
-        <div className="container-wide max-w-3xl">
-          <p className="font-body text-sm text-[#9ca3af] mb-10">Last updated: March 2025</p>
-
-          <div className="space-y-8">
+          <div className="max-w-[680px] space-y-9">
             {[
               {
                 title: '1. Information We Collect',
@@ -42,17 +37,17 @@ export default function PrivacyPolicyPage() {
               },
             ].map((section) => (
               <div key={section.title}>
-                <h2 className="font-heading font-bold text-lg mb-3" style={{ color: '#0a0f1c', letterSpacing: '-0.01em' }}>
+                <h2 className="mb-3 text-[22px]">
                   {section.title}
                 </h2>
                 {section.body ? (
-                  <p className="font-body text-[15px] leading-relaxed" style={{ color: '#6b7280' }}>
+                  <p className="text-[17px] leading-relaxed">
                     {section.body}
                   </p>
                 ) : (
-                  <p className="font-body text-[15px] leading-relaxed" style={{ color: '#6b7280' }}>
+                  <p className="text-[17px] leading-relaxed">
                     For any privacy-related queries, contact us at{' '}
-                    <a href="mailto:info@geosenterprises.com" className="text-[#3366ff] hover:underline">
+                    <a href="mailto:info@geosenterprises.com" className="font-medium text-accent underline underline-offset-2">
                       info@geosenterprises.com
                     </a>
                   </p>

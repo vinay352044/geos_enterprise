@@ -9,8 +9,16 @@ interface OtpState {
   cooldownActive: boolean
 }
 
+/** First booking details picked up in the hero, carried into the full form */
+interface TripDraft {
+  pickupLocation: string
+  dropLocation: string
+  tripStartDate: string
+}
+
 interface FormState {
   otp: OtpState
+  tripDraft: TripDraft | null
   prefilledVehicleType: string | null
 }
 
@@ -23,6 +31,7 @@ const initialState: FormState = {
     lastSentAt: null,
     cooldownActive: false,
   },
+  tripDraft: null,
   prefilledVehicleType: null,
 }
 
@@ -48,6 +57,9 @@ const formSlice = createSlice({
     setCooldown(state, action: PayloadAction<boolean>) {
       state.otp.cooldownActive = action.payload
     },
+    setTripDraft(state, action: PayloadAction<TripDraft | null>) {
+      state.tripDraft = action.payload
+    },
     setPrefilledVehicleType(state, action: PayloadAction<string | null>) {
       state.prefilledVehicleType = action.payload
     },
@@ -60,6 +72,7 @@ export const {
   otpAttemptFailed,
   resetOtp,
   setCooldown,
+  setTripDraft,
   setPrefilledVehicleType,
 } = formSlice.actions
 export default formSlice.reducer

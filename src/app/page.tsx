@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { HeroSection } from '@/components/home/HeroSection'
+import { ClientStrip } from '@/components/home/ClientStrip'
+import { FleetLineup } from '@/components/home/FleetLineup'
 import { CallBasisForm } from '@/components/home/CallBasisForm'
 import { ClientCarousel } from '@/components/home/ClientCarousel'
 import { Testimonials } from '@/components/home/Testimonials'
@@ -32,11 +34,13 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <ClientStrip />
+      <FleetLineup />
       <CallBasisForm />
       <MarketplacePreview />
       <ClientCarousel />
-      <Testimonials />
       <WhyChooseUs />
+      <Testimonials />
       <CTABanner />
     </>
   )
