@@ -4,17 +4,12 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, Phone, X } from 'lucide-react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { RequestLink } from '@/components/ui/RequestLink'
 import { NAV_LINKS, PHONE_HREF } from '@/lib/constants'
 import { companyInfo } from '@/data/companyInfo'
 import { cn } from '@/lib/utils'
-
-const PORTAL_URL = 'https://portal.geosenterprises.in/login'
-
-function isActivePath(pathname: string, href: string) {
-  return href === '/' ? pathname === '/' : pathname.startsWith(href)
-}
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -41,43 +36,36 @@ export function Navbar() {
 
   if (pathname.startsWith('/admin')) return null
 
+  const close = () => setMobileOpen(false)
+
   return (
     <>
       <header
         className={cn(
-          'sticky top-0 z-50 border-b border-line bg-white transition-shadow duration-300',
-          scrolled && 'shadow-card',
+          'sticky top-0 z-50 border-b bg-night transition-[border-color,box-shadow] duration-300 print:hidden',
+          scrolled ? 'border-line shadow-[0_12px_28px_rgb(2_6_16/0.45)]' : 'border-transparent',
         )}
       >
-        <div className="container-wide flex h-16 items-center justify-between gap-5 lg:h-[76px]">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="relative block h-11 w-11 flex-shrink-0 overflow-hidden rounded-md lg:h-[52px] lg:w-[52px]">
-              <Image
-                src="/images/geos-logo-new.jpg"
-                alt=""
-                fill
-                sizes="52px"
-                className="scale-110 object-cover"
-                priority
-              />
-            </span>
-            <span className="font-heading leading-none text-navy">
-              <span className="block text-[20px] font-extrabold tracking-[-0.03em]">GEOS</span>
-              <span className="mt-1 block text-[12px] font-medium text-slate-muted">Enterprises</span>
+        <div className="container-wide flex h-[72px] items-center gap-6">
+          <Link href="/" aria-label="GEOS Enterprises, home" className="mr-auto flex items-center gap-3">
+            <BrandMark />
+            <span aria-hidden className="flex flex-col font-heading text-[26px] font-bold leading-none tracking-[0.02em]">
+              GEOS
+              <span className="mt-[3px] text-[13px] font-medium uppercase tracking-[0.2em] text-haze">Enterprises</span>
             </span>
           </Link>
 
-          <nav className="hidden h-full items-stretch gap-8 lg:flex" aria-label="Main">
+          <nav className="hidden gap-[26px] xl:flex" aria-label="Main">
             {NAV_LINKS.map((l) => {
-              const active = isActivePath(pathname, l.href)
+              const active = !l.href.includes('#') && pathname.startsWith(l.href)
               return (
                 <Link
                   key={l.href}
                   href={l.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex items-center border-b-[3px] border-t-[3px] border-transparent text-[15px] font-medium transition-colors',
-                    active ? 'border-b-crimson text-navy' : 'text-slate hover:text-accent',
+                    'inline-flex min-h-11 items-center whitespace-nowrap text-[16px] font-medium transition-colors hover:text-glow',
+                    active ? 'text-glow' : 'text-[#dfe6f3]',
                   )}
                 >
                   {l.label}
@@ -86,35 +74,16 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 lg:gap-6">
-            <a
-              href={PORTAL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden text-[15px] font-medium text-slate hover:text-accent lg:block"
-            >
-              Client login
-            </a>
-            <Link href="/#call-basis-form" className="btn btn-navy hidden lg:inline-flex">
-              Request a vehicle
-            </Link>
-            <a
-              href={PHONE_HREF}
-              aria-label={`Call ${companyInfo.phone}`}
-              className="grid h-11 w-11 place-items-center rounded-lg bg-mist text-navy lg:hidden"
-            >
-              <Phone size={18} />
-            </a>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={mobileOpen}
-              className="grid h-11 w-11 place-items-center rounded-lg text-navy lg:hidden"
-            >
-              <Menu size={24} />
-            </button>
-          </div>
+          <RequestLink className="btn btn-plate max-sm:hidden">Request a vehicle</RequestLink>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+            className="-mr-2 grid h-12 w-12 place-items-center rounded-[10px] xl:hidden"
+          >
+            <Menu size={26} aria-hidden />
+          </button>
         </div>
       </header>
 
@@ -126,8 +95,8 @@ export function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-[80] bg-navy-deep/60"
-              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 z-[80] bg-night-deep/75"
+              onClick={close}
             />
             <motion.div
               role="dialog"
@@ -137,50 +106,33 @@ export function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.28, ease: 'easeOut' }}
-              className="fixed inset-y-0 right-0 z-[90] flex w-[min(320px,88vw)] flex-col bg-white p-5"
+              className="fixed inset-y-0 right-0 z-[90] flex w-[min(340px,90vw)] flex-col overflow-y-auto border-l border-line bg-night-2 p-5"
             >
               <button
                 type="button"
                 autoFocus
-                onClick={() => setMobileOpen(false)}
+                onClick={close}
                 aria-label="Close menu"
-                className="grid h-11 w-11 place-items-center self-end rounded-lg text-navy"
+                className="grid h-12 w-12 flex-shrink-0 place-items-center self-end rounded-[10px]"
               >
-                <X size={24} />
+                <X size={26} aria-hidden />
               </button>
-              <nav className="mt-4 flex flex-col" aria-label="Mobile">
-                {NAV_LINKS.map((l) => {
-                  const active = isActivePath(pathname, l.href)
-                  return (
-                    <Link
-                      key={l.href}
-                      href={l.href}
-                      onClick={() => setMobileOpen(false)}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'border-b border-line py-4 font-heading text-[20px] font-bold',
-                        active ? 'text-crimson' : 'text-navy',
-                      )}
-                    >
-                      {l.label}
-                    </Link>
-                  )
-                })}
-                <a
-                  href={PORTAL_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-4 text-[16px] font-medium text-slate"
-                >
-                  Client login
-                </a>
+              <nav className="mb-8 mt-2 flex flex-col" aria-label="Mobile">
+                {[...NAV_LINKS, { label: 'Contact', href: '/contact' }].map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onClick={close}
+                    className="border-b border-line py-3 font-heading text-[26px] font-semibold leading-tight hover:text-glow"
+                  >
+                    {l.label}
+                  </Link>
+                ))}
               </nav>
               <div className="mt-auto flex flex-col gap-3">
-                <Link href="/#call-basis-form" onClick={() => setMobileOpen(false)} className="btn btn-navy">
-                  Request a vehicle
-                </Link>
-                <a href={PHONE_HREF} className="btn btn-outline">
-                  <Phone size={16} aria-hidden />
+                <RequestLink onClick={close} className="btn btn-plate">Request a vehicle</RequestLink>
+                <a href={PHONE_HREF} className="btn btn-line">
+                  <Phone size={17} aria-hidden />
                   {companyInfo.phone}
                 </a>
               </div>

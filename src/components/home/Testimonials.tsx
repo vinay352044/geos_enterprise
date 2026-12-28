@@ -1,26 +1,24 @@
-import { Reveal } from '@/components/ui/Reveal'
-import { cn } from '@/lib/utils'
+import { Marquee } from '@/components/ui/Marquee'
 
-const LEAD = {
-  stat: '40 vehicles in two weeks',
-  quote:
-    'We needed a 40-vehicle fleet across three states within two weeks. GEOS delivered — taxi-plated, GPS-tracked, full documentation. Their dispatch team works 24×7. Genuine professionals.',
-  name: 'Operations Director',
-  role: 'Infrastructure corporation',
-}
-
-const OTHERS = [
+const QUOTES = [
   {
-    stat: '12 years on contract',
+    lead: '40 vehicles in two weeks',
     quote:
-      'GEOS has been our fleet partner for over a decade. Their commitment to compliance and on-time deployment across our Gujarat operations has been exceptional. Every vehicle, every contract — audit-ready.',
+      'We needed a 40-vehicle fleet across three states within two weeks. GEOS delivered: taxi-plated, GPS-tracked, full documentation. Their dispatch team works 24×7.',
+    name: 'Operations Director',
+    role: 'Infrastructure corporation',
+  },
+  {
+    lead: 'Over a decade on contract',
+    quote:
+      'GEOS has been our fleet partner for over a decade. Their commitment to compliance and on-time deployment across our Gujarat operations has been exceptional.',
     name: 'Procurement Lead',
     role: 'Major PSU, oil and gas',
   },
   {
-    stat: 'Running 24×7',
+    lead: 'No room for downtime',
     quote:
-      'Running emergency response operations means zero tolerance for downtime. GEOS maintains our support fleet with complete documentation and ensures vehicles are always audit-ready for government inspection.',
+      'Emergency response means zero tolerance for downtime. GEOS maintains our support fleet with complete documentation, always audit-ready for government inspection.',
     name: 'Fleet Manager',
     role: 'Emergency response services',
   },
@@ -28,33 +26,25 @@ const OTHERS = [
 
 export function Testimonials() {
   return (
-    <section className="section-py bg-white">
-      <div className="container-wide grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
-        <Reveal>
-          <figure>
-            <h2 className="text-accent">{LEAD.stat}</h2>
-            <blockquote className="mt-6 max-w-[640px] font-heading text-[21px] font-medium leading-[1.5] tracking-[-0.01em] text-navy sm:text-[26px]">
-              {LEAD.quote}
-            </blockquote>
-            <figcaption className="mt-7 text-[15px]">
-              <span className="block font-bold text-navy">{LEAD.name}</span>
-              <span className="text-slate-muted">{LEAD.role}</span>
-            </figcaption>
-          </figure>
-        </Reveal>
-
-        <Reveal delay={0.1} className="lg:border-l lg:border-line lg:pl-12">
-          {OTHERS.map((t, i) => (
-            <figure key={t.name} className={cn(i > 0 && 'mt-9 border-t border-line pt-9')}>
-              <h3>{t.stat}</h3>
-              <blockquote className="mt-3 text-[16px] leading-relaxed text-slate">{t.quote}</blockquote>
-              <figcaption className="mt-4 text-[14px]">
-                <span className="font-bold text-navy">{t.name}</span>
-                <span className="text-slate-muted">, {t.role}</span>
+    <section aria-labelledby="testimonials-title" className="border-y border-line-dim bg-night-strip py-[clamp(40px,4.6vw,60px)]">
+      <div className="container-wide">
+        <h2 id="testimonials-title" className="text-[clamp(30px,3.2vw,42px)]">What clients say</h2>
+      </div>
+      <div className="mt-6">
+        <Marquee label="Client testimonials" duration={70}>
+          {QUOTES.map((q) => (
+            <figure
+              key={q.name}
+              className="panel mr-[18px] flex w-[min(84vw,520px)] flex-shrink-0 flex-col p-6"
+            >
+              <h3 className="text-glow">{q.lead}</h3>
+              <blockquote className="mt-2.5 text-mist">{q.quote}</blockquote>
+              <figcaption className="mt-auto pt-4 text-[15px] text-haze">
+                <span className="font-semibold text-snow">{q.name}</span>, {q.role}
               </figcaption>
             </figure>
           ))}
-        </Reveal>
+        </Marquee>
       </div>
     </section>
   )

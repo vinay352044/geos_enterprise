@@ -1,26 +1,25 @@
-import Image from 'next/image'
-import { clients } from '@/data/clients'
+import { Marquee } from '@/components/ui/Marquee'
+import { CLIENT_NAMES } from '@/data/clients'
 
 export function ClientStrip() {
   return (
-    <section aria-label="Clients" className="bg-white pb-12 pt-12 lg:pb-16 lg:pt-32">
-      <div className="container-wide">
-        <p className="mb-7 text-[15px] text-slate-muted">
-          On contract with public sector undertakings, government services and private groups
+    <section aria-label="Clients" className="border-y border-line-dim bg-night-strip">
+      <div className="container-wide flex flex-col gap-x-11 gap-y-3 py-6 lg:flex-row lg:items-center">
+        <p className="flex-shrink-0 text-[15px] font-medium leading-snug text-haze lg:w-[230px]">
+          PSUs, emergency services and industry we drive for
         </p>
-        <ul className="grid grid-cols-3 items-center gap-x-6 gap-y-7 sm:grid-cols-5 lg:grid-cols-10">
-          {clients.map((c) => (
-            <li key={c.id} className="relative h-14">
-              <Image
-                src={c.logoPath}
-                alt={c.description ?? c.name}
-                fill
-                sizes="140px"
-                className="object-contain mix-blend-multiply"
-              />
-            </li>
-          ))}
-        </ul>
+        <div className="min-w-0 flex-1">
+          <Marquee label="Client names" duration={36}>
+            <ul className="flex font-heading text-[24px] font-semibold uppercase tracking-[0.05em] text-[#e6ebf5]">
+              {CLIENT_NAMES.map((name) => (
+                <li key={name} className="flex items-center whitespace-nowrap">
+                  {name}
+                  <span aria-hidden className="mx-6 h-1 w-6 rounded-full bg-plate/70" />
+                </li>
+              ))}
+            </ul>
+          </Marquee>
+        </div>
       </div>
     </section>
   )

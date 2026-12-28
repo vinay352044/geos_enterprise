@@ -24,7 +24,7 @@ export function FilterBar() {
   const filter = useAppSelector((s) => s.ui.activeMarketplaceFilter)
 
   return (
-    <div className="relative z-10 mb-8 -translate-y-6 rounded-xl bg-white p-5 shadow-card ring-1 ring-line lg:-translate-y-8 lg:p-6">
+    <div className="panel mb-8 p-5 lg:p-6">
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
         <div>
           <label htmlFor="filter-type" className="field-label">Vehicle type</label>
@@ -68,7 +68,7 @@ export function FilterBar() {
         <button
           type="button"
           onClick={() => dispatch(resetMarketplaceFilter())}
-          className="btn btn-outline sm:col-span-3 lg:col-span-1"
+          className="btn btn-line sm:col-span-3 lg:col-span-1"
         >
           <RotateCcw size={15} aria-hidden />
           Clear filters

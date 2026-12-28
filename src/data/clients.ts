@@ -72,3 +72,17 @@ export const clients: Client[] = [
     description: 'Adani Group',
   },
 ]
+
+/** Names as set on the site, in the order of the tender file */
+export const CLIENT_NAMES = [
+  'ONGC',
+  'BPCL',
+  'Vedanta',
+  'Adani',
+  'IFFCO',
+  'NHSRCL',
+  'NCLT',
+  'EIL',
+  '112',
+  'EMRI Green Health Services',
+] as const

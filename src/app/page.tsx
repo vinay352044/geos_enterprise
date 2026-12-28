@@ -2,12 +2,14 @@ import type { Metadata } from 'next'
 import { HeroSection } from '@/components/home/HeroSection'
 import { ClientStrip } from '@/components/home/ClientStrip'
 import { FleetLineup } from '@/components/home/FleetLineup'
+import { ContractSection } from '@/components/home/ContractSection'
 import { CallBasisForm } from '@/components/home/CallBasisForm'
-import { ClientCarousel } from '@/components/home/ClientCarousel'
-import { Testimonials } from '@/components/home/Testimonials'
-import { WhyChooseUs } from '@/components/home/WhyChooseUs'
-import { CTABanner } from '@/components/home/CTABanner'
 import { MarketplacePreview } from '@/components/home/MarketplacePreview'
+import { CompanyFile } from '@/components/home/CompanyFile'
+import { StorySection } from '@/components/home/StorySection'
+import { Testimonials } from '@/components/home/Testimonials'
+import { FaqSection } from '@/components/home/FaqSection'
+import { CTABanner } from '@/components/home/CTABanner'
 import { SEO_DEFAULTS } from '@/lib/constants'
 
 export const metadata: Metadata = {
@@ -36,11 +38,13 @@ export default function HomePage() {
       <HeroSection />
       <ClientStrip />
       <FleetLineup />
+      <ContractSection />
       <CallBasisForm />
       <MarketplacePreview />
-      <ClientCarousel />
-      <WhyChooseUs />
+      <CompanyFile />
+      <StorySection />
       <Testimonials />
+      <FaqSection />
       <CTABanner />
     </>
   )

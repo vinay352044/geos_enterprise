@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import type { VehicleCategory } from '@/types'
 
 interface OtpState {
   sent: boolean
@@ -9,17 +10,15 @@ interface OtpState {
   cooldownActive: boolean
 }
 
-/** First booking details picked up in the hero, carried into the full form */
-interface TripDraft {
-  pickupLocation: string
-  dropLocation: string
-  tripStartDate: string
+/** Choices made elsewhere on the site, carried into the request slip */
+interface RequestPrefill {
+  serviceType?: 'trip' | 'contract'
+  vehicleType?: VehicleCategory
 }
 
 interface FormState {
   otp: OtpState
-  tripDraft: TripDraft | null
-  prefilledVehicleType: string | null
+  prefill: RequestPrefill | null
 }
 
 const initialState: FormState = {
@@ -31,8 +30,7 @@ const initialState: FormState = {
     lastSentAt: null,
     cooldownActive: false,
   },
-  tripDraft: null,
-  prefilledVehicleType: null,
+  prefill: null,
 }
 
 const formSlice = createSlice({
@@ -57,11 +55,8 @@ const formSlice = createSlice({
     setCooldown(state, action: PayloadAction<boolean>) {
       state.otp.cooldownActive = action.payload
     },
-    setTripDraft(state, action: PayloadAction<TripDraft | null>) {
-      state.tripDraft = action.payload
-    },
-    setPrefilledVehicleType(state, action: PayloadAction<string | null>) {
-      state.prefilledVehicleType = action.payload
+    setRequestPrefill(state, action: PayloadAction<RequestPrefill>) {
+      state.prefill = action.payload
     },
   },
 })
@@ -72,7 +67,6 @@ export const {
   otpAttemptFailed,
   resetOtp,
   setCooldown,
-  setTripDraft,
-  setPrefilledVehicleType,
+  setRequestPrefill,
 } = formSlice.actions
 export default formSlice.reducer

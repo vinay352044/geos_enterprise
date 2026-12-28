@@ -1,14 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowRight, MessageCircle } from 'lucide-react'
+import { MessageCircle, Phone } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { VehicleProfile } from '@/components/fleet/VehicleProfile'
+import { NightBay } from '@/components/marketplace/NightBay'
 import { ComplianceBadge } from '@/components/ui/ComplianceBadge'
 import { formatCurrency, formatKm } from '@/lib/utils'
 import { getListingCategory } from '@/lib/fleet'
-import { getWhatsAppInquiryUrl } from '@/lib/constants'
+import { getWhatsAppInquiryUrl, PHONE_HREF } from '@/lib/constants'
 import type { MarketplaceListing } from '@/types'
 
 interface ListingCardProps {
@@ -22,67 +22,54 @@ export function ListingCard({ listing }: ListingCardProps) {
   const photo = imgError ? null : listing.images[0]
   const hasPrice = !listing.callForPrice && !!listing.price
 
-  const specs = [
-    { label: 'Year', value: listing.year },
-    { label: 'Driven', value: formatKm(listing.kmDriven) },
-    { label: 'Seats', value: listing.seatingCapacity },
-    { label: 'Condition', value: listing.condition },
-  ]
-
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white transition-shadow duration-300 hover:shadow-lift">
-      <div className="relative aspect-[16/10] overflow-hidden bg-mist">
+    <article className="panel group relative flex h-full flex-col overflow-hidden transition-[border-color,transform] duration-200 hover:-translate-y-1 hover:border-[#4a6199]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-panel-2">
         {photo ? (
           <Image
             src={photo}
             alt={`${listing.year} ${name}`}
             fill
             className="object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             unoptimized={photo.startsWith('http')}
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-end">
-            <VehicleProfile category={getListingCategory(listing)} className="block h-auto w-[72%]" />
-            <p className="w-full border-t-[3px] border-navy bg-white py-2.5 text-center text-[13px] text-slate-muted">
-              Photos on request
-            </p>
-          </div>
+          <NightBay category={getListingCategory(listing)} />
         )}
-        {listing.taxiPlated && <ComplianceBadge className="absolute left-4 top-4" />}
+        {listing.taxiPlated && <ComplianceBadge className="absolute left-3 top-3" />}
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3>
-          <Link href={`/marketplace/${listing.slug}`} className="after:absolute after:inset-0 hover:text-accent">
+      <div className="flex flex-1 flex-col px-4 pb-2 pt-3.5">
+        <h3 className="text-[22px] leading-[1.15]">
+          <Link href={`/marketplace/${listing.slug}`} className="after:absolute after:inset-0 group-hover:text-glow">
             {name}
           </Link>
         </h3>
-        <p className="mt-1 text-[14px] text-slate-muted">{listing.registrationType}</p>
-
-        <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
-          {specs.map((s) => (
-            <div key={s.label}>
-              <dt className="text-[13px] text-slate-muted">{s.label}</dt>
-              <dd className="font-medium text-navy">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="mt-auto pt-6">
-          <p className="font-heading text-[24px] font-extrabold tracking-[-0.02em] text-navy">
+        <p className="mt-1 text-[15px] text-haze">
+          {listing.year} · {formatKm(listing.kmDriven)} · {listing.seatingCapacity} seats
+        </p>
+        <div className="mt-auto pt-3">
+          <p className="font-heading text-[28px] font-bold leading-none text-glow">
             {hasPrice ? formatCurrency(listing.price!) : 'Price on call'}
           </p>
-          <div className="relative z-10 mt-4 grid grid-cols-2 gap-2.5">
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-navy px-3">
+          {/* Above the card-wide link */}
+          <div className="relative z-10 mt-2 flex flex-wrap justify-between gap-x-4 border-t border-line text-[15px]">
+            <a href={PHONE_HREF} aria-label={`Call about the ${name}`} className="text-link">
+              <Phone size={16} aria-hidden />
+              Call
+            </a>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Ask about the ${name} on WhatsApp`}
+              className="text-link"
+            >
               <MessageCircle size={16} aria-hidden />
               WhatsApp
             </a>
-            <Link href={`/marketplace/${listing.slug}`} className="btn btn-outline px-3" aria-label={`Details of ${name}`}>
-              Details
-              <ArrowRight size={15} aria-hidden />
-            </Link>
           </div>
         </div>
       </div>

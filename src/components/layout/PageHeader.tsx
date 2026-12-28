@@ -1,38 +1,33 @@
-import Image from 'next/image'
+import { VehicleProfile } from '@/components/fleet/VehicleProfile'
+import type { VehicleCategory } from '@/types'
 
 interface PageHeaderProps {
   title: string
+  eyebrow?: string
   lead?: string
-  /** Optional photo behind the right half */
-  photo?: { src: string; alt: string; position?: string }
+  /** Vehicle parked on the road under the header */
+  vehicle?: VehicleCategory
   children?: React.ReactNode
 }
 
-/** Shared opening for every page except the homepage. */
-export function PageHeader({ title, lead, photo, children }: PageHeaderProps) {
+/** Shared opening for every page except the homepage: the same night road, seen closer. */
+export function PageHeader({ title, eyebrow, lead, vehicle = 'SUV', children }: PageHeaderProps) {
   return (
-    <section className="on-navy relative overflow-hidden bg-navy">
-      {photo && (
-        <div className="absolute inset-y-0 right-0 w-full overflow-hidden opacity-35 lg:w-[56%] lg:opacity-100">
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 56vw"
-            className="scale-[1.12] object-cover"
-            style={{ objectPosition: photo.position }}
-          />
-          <div
-            aria-hidden
-            className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-navy)_0%,rgb(13_43_94/0.75)_18%,rgb(13_43_94/0.3)_45%,rgb(13_43_94/0.1)_100%)] lg:block"
-          />
+    <section className="relative overflow-hidden bg-[radial-gradient(60%_220px_at_70%_100%,#1e3a75_0%,rgb(30_58_117/0)_100%)]">
+      <div className="container-wide relative pb-24 pt-10 lg:pb-28 lg:pt-16">
+        {eyebrow && <p className="eyebrow rise mb-3">{eyebrow}</p>}
+        <h1 className="rise max-w-[880px] text-[clamp(40px,5.4vw,76px)] [--rise-delay:0.06s]">{title}</h1>
+        {lead && <p className="rise mt-5 max-w-[600px] text-[clamp(17px,1.5vw,20px)] text-mist [--rise-delay:0.12s]">{lead}</p>}
+        {children && <div className="rise mt-6 [--rise-delay:0.18s]">{children}</div>}
+      </div>
+      <div aria-hidden>
+        <div className="container-wide relative">
+          <div className="absolute -bottom-3.5 right-[8%] z-10 w-[118px] animate-[van-arrive_1.7s_cubic-bezier(0.16,0.84,0.34,1)_both] motion-reduce:animate-none lg:w-[150px]">
+            <div className="absolute left-[97%] top-[34%] h-[56%] w-[150%] bg-gradient-to-r from-glow/45 to-transparent [clip-path:polygon(0_34%,100%_0,100%_100%,0_58%)]" />
+            <VehicleProfile category={vehicle} className="relative block h-auto w-full" />
+          </div>
         </div>
-      )}
-      <div className="container-wide relative py-12 lg:py-20">
-        <h1 className="max-w-[820px] text-[clamp(32px,3.8vw,52px)] text-white">{title}</h1>
-        {lead && <p className="mt-5 max-w-[560px] text-[18px] leading-relaxed text-white/85">{lead}</p>}
-        {children && <div className="mt-8">{children}</div>}
+        <div className="road-strip" />
       </div>
     </section>
   )

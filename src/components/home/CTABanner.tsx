@@ -1,31 +1,19 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { ArrowRight, Phone } from 'lucide-react'
+import { RequestLink } from '@/components/ui/RequestLink'
 import { PHONE_HREF } from '@/lib/constants'
-import { companyInfo } from '@/data/companyInfo'
-
-// Open highway with painted kerbs
-const PHOTO = 'https://images.unsplash.com/photo-1750715832092-120c462d4d65?w=1920&q=70&auto=format'
 
 export function CTABanner() {
   return (
-    <section className="on-navy relative overflow-hidden bg-navy-deep">
-      <Image src={PHOTO} alt="" fill sizes="100vw" className="object-cover object-[50%_72%]" />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/75 to-navy-deep/5" />
-      <div className="container-wide relative py-20 lg:py-28">
-        <h2 className="max-w-[620px] text-white">One sedan for a week, or forty vehicles across three states.</h2>
-        <p className="mt-5 max-w-[480px] text-[17px] leading-relaxed text-white/85">
-          Send the requirement and a fleet specialist will call you within 2 hours.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href="/#call-basis-form" className="btn btn-plate">
-            Request a vehicle
-            <ArrowRight size={16} aria-hidden />
-          </Link>
-          <a href={PHONE_HREF} className="btn btn-ghost">
-            <Phone size={16} aria-hidden />
-            {companyInfo.phone}
-          </a>
+    <section className="bg-plate text-night">
+      <div className="container-wide flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-[clamp(40px,5vw,64px)]">
+        <div className="min-w-0 flex-[1_1_420px]">
+          <h2 className="text-[clamp(42px,5.6vw,80px)] leading-[0.96]">Your team, home on time</h2>
+          <p className="mt-3.5 max-w-[600px] text-[19px]">
+            Tell us what you need. A fleet manager calls you back within 2 hours.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <RequestLink className="btn btn-night min-h-[54px] px-[26px]">Request a vehicle</RequestLink>
+          <a href={PHONE_HREF} className="btn btn-line min-h-[54px]">Call dispatch, 24×7</a>
         </div>
       </div>
     </section>

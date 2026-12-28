@@ -1,4 +1,5 @@
 import type { VehicleCategory } from '@/types'
+import { cn } from '@/lib/utils'
 
 /**
  * Side profiles of the six fleet categories, all drawn at one scale
@@ -124,16 +125,53 @@ export const VEHICLE_SCALE = Object.fromEntries(
   Object.entries(SHAPES).map(([k, v]) => [k, { width: v.width, height: v.height }]),
 ) as Record<VehicleCategory, { width: number; height: number }>
 
+type Variant = 'lit' | 'parked' | 'paper'
+
+const PAINT: Record<Variant, Record<'body' | 'glass' | 'lines' | 'trim' | 'head' | 'tail' | 'tyre' | 'rim', string>> = {
+  /** Selected or showcase vehicle at night: white paint, lamps on */
+  lit: {
+    body: 'fill-paper stroke-paper',
+    glass: 'fill-[#1d3b75]',
+    lines: 'stroke-[#c3cad8]',
+    trim: 'fill-signal',
+    head: 'fill-[#ffe07a]',
+    tail: 'fill-[#e23a4e]',
+    tyre: 'fill-[#0a0f1c] stroke-[#3b4664]',
+    rim: 'fill-[#aab3c6]',
+  },
+  /** Resting state on night surfaces */
+  parked: {
+    body: 'fill-panel-2 stroke-[#4a6199]',
+    glass: 'fill-night-2',
+    lines: 'stroke-[#3b5088]',
+    trim: 'fill-[#4a6199]',
+    head: 'fill-[#5d74ab]',
+    tail: 'fill-[#5d74ab]',
+    tyre: 'fill-night-deep stroke-[#4a6199]',
+    rim: 'fill-[#4a6199]',
+  },
+  /** Line drawing on the request slip */
+  paper: {
+    body: 'fill-white stroke-ink-muted',
+    glass: 'fill-rule',
+    lines: 'stroke-rule',
+    trim: 'fill-ink-muted',
+    head: 'fill-plate',
+    tail: 'fill-stamp',
+    tyre: 'fill-ink stroke-ink',
+    rim: 'fill-rule',
+  },
+}
+
 interface VehicleProfileProps {
   category: VehicleCategory
-  /** `solid` is the selected/showcase state, `outline` the resting state */
-  variant?: 'solid' | 'outline'
+  variant?: Variant
   className?: string
 }
 
-export function VehicleProfile({ category, variant = 'solid', className }: VehicleProfileProps) {
+export function VehicleProfile({ category, variant = 'lit', className }: VehicleProfileProps) {
   const s = SHAPES[category]
-  const solid = variant === 'solid'
+  const paint = PAINT[variant]
   const ground = s.height - 1
 
   return (
@@ -145,30 +183,20 @@ export function VehicleProfile({ category, variant = 'solid', className }: Vehic
       strokeLinejoin="round"
       strokeLinecap="round"
     >
-      <path
-        d={s.body}
-        className={solid ? 'fill-white stroke-navy' : 'fill-white stroke-[#7088A8]'}
-        strokeWidth={2}
-      />
+      <path d={s.body} className={cn('transition-colors duration-300', paint.body)} strokeWidth={2} />
       {s.glass.map((d) => (
-        <path key={d} d={d} className={solid ? 'fill-navy' : 'fill-[#CBD8E7]'} />
+        <path key={d} d={d} className={cn('transition-colors duration-300', paint.glass)} />
       ))}
-      <path
-        d={s.lines}
-        fill="none"
-        className={solid ? 'stroke-navy/35' : 'stroke-[#A9BAD0]'}
-        strokeWidth={1.2}
-      />
+      <path d={s.lines} fill="none" className={cn('transition-colors duration-300', paint.lines)} strokeWidth={1.2} />
       {s.handles.map(([x, y]) => (
-        <rect key={x} x={x} y={y} width={9} height={2.4} rx={1.2} className={solid ? 'fill-navy' : 'fill-[#7088A8]'} />
+        <rect key={x} x={x} y={y} width={9} height={2.4} rx={1.2} className={paint.trim} />
       ))}
-      <path d={s.headlight} className={solid ? 'fill-plate' : 'fill-[#CBD8E7]'} />
-      <path d={s.taillight} className={solid ? 'fill-crimson' : 'fill-[#A9BAD0]'} />
+      <path d={s.headlight} className={cn('transition-colors duration-300', paint.head)} />
+      <path d={s.taillight} className={cn('transition-colors duration-300', paint.tail)} />
       {s.wheels.map((w) => (
         <g key={w.x}>
-          <circle cx={w.x} cy={ground - w.r} r={w.r} className={solid ? 'fill-navy-deep' : 'fill-[#7088A8]'} />
-          <circle cx={w.x} cy={ground - w.r} r={w.r * 0.6} className={solid ? 'fill-[#C9D4E3]' : 'fill-white'} />
-          <circle cx={w.x} cy={ground - w.r} r={w.r * 0.18} className={solid ? 'fill-navy-deep' : 'fill-[#7088A8]'} />
+          <circle cx={w.x} cy={ground - w.r} r={w.r - 1} className={paint.tyre} strokeWidth={2} />
+          <circle cx={w.x} cy={ground - w.r} r={w.r * 0.5} className={paint.rim} />
         </g>
       ))}
     </svg>

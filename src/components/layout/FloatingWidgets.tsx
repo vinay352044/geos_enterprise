@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { MessageCircle, X, Send } from 'lucide-react'
 import { companyInfo } from '@/data/companyInfo'
+import { cn } from '@/lib/utils'
 
 type Message = { from: 'bot' | 'user'; text: string }
 
@@ -68,7 +69,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
       {/* Header */}
       <div
         style={{
-          background: 'var(--color-navy)',
+          background: 'var(--color-signal)',
           padding: '18px 20px',
           display: 'flex',
           alignItems: 'center',
@@ -84,7 +85,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
             background: 'var(--color-plate)',
             display: 'grid',
             placeItems: 'center',
-            color: 'var(--color-navy)',
+            color: 'var(--color-night)',
             fontFamily: 'var(--font-heading)',
             fontWeight: 800,
             fontSize: '16px',
@@ -102,18 +103,18 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
               height: '12px',
               borderRadius: '50%',
               background: '#22c55e',
-              border: '2px solid var(--color-navy)',
+              border: '2px solid var(--color-signal)',
             }}
           />
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '14px' }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '20px' }}>
             GEOS Support
           </div>
           <div
             style={{
-              fontSize: '11px',
-              color: 'rgba(255,255,255,0.55)',
+              fontSize: '13px',
+              color: 'rgba(255,255,255,0.8)',
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
@@ -151,7 +152,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
-          background: 'var(--color-mist)',
+          background: 'var(--color-paper)',
           minHeight: '260px',
           maxHeight: '360px',
           overflowY: 'auto',
@@ -172,11 +173,11 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
               style={{
                 padding: '10px 14px',
                 borderRadius: m.from === 'user' ? '14px 4px 14px 14px' : '4px 14px 14px 14px',
-                fontSize: '13.5px',
+                fontSize: '15px',
                 lineHeight: 1.5,
-                background: m.from === 'user' ? 'var(--color-navy)' : '#fff',
-                color: m.from === 'user' ? '#fff' : 'var(--color-slate)',
-                border: m.from === 'user' ? 'none' : '1px solid var(--color-line)',
+                background: m.from === 'user' ? 'var(--color-signal)' : '#fff',
+                color: m.from === 'user' ? '#fff' : 'var(--color-ink)',
+                border: m.from === 'user' ? 'none' : '1px solid var(--color-rule)',
               }}
             >
               {m.text}
@@ -191,7 +192,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
                 padding: '10px 14px',
                 borderRadius: '4px 14px 14px 14px',
                 background: '#fff',
-                border: '1px solid var(--color-line)',
+                border: '1px solid var(--color-rule)',
               }}
             >
               <span className="typing-dots">
@@ -208,18 +209,18 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
                 key={q}
                 onClick={() => send(q)}
                 style={{
-                  fontSize: '11.5px',
+                  fontSize: '14px',
                   fontWeight: 500,
                   padding: '6px 12px',
                   borderRadius: '999px',
                   background: '#fff',
-                  border: '1px solid var(--color-line)',
-                  color: 'var(--color-navy)',
+                  border: '1px solid var(--color-rule)',
+                  color: 'var(--color-signal)',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'var(--color-navy)'; e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = 'var(--color-navy)' }}
-                onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--color-navy)'; e.currentTarget.style.borderColor = 'var(--color-line)' }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'var(--color-signal)'; e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = 'var(--color-signal)' }}
+                onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--color-signal)'; e.currentTarget.style.borderColor = 'var(--color-rule)' }}
               >
                 {q}
               </button>
@@ -234,7 +235,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
           display: 'flex',
           gap: '8px',
           padding: '12px',
-          borderTop: '1px solid var(--color-line)',
+          borderTop: '1px solid var(--color-rule)',
           background: '#fff',
         }}
         onSubmit={(e) => { e.preventDefault(); send(input) }}
@@ -246,16 +247,17 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
           onChange={(e) => setInput(e.target.value)}
           style={{
             flex: 1,
-            border: '1px solid var(--color-line)',
+            border: '1px solid var(--color-rule)',
             borderRadius: '999px',
             padding: '9px 14px',
             fontFamily: 'var(--font-body)',
-            fontSize: '13px',
-            background: 'var(--color-mist)',
+            fontSize: '16px',
+            minWidth: 0,
+            background: 'var(--color-paper)',
             outline: 'none',
           }}
-          onFocus={e => { e.target.style.borderColor = 'var(--color-navy)'; e.target.style.background = '#fff' }}
-          onBlur={e => { e.target.style.borderColor = 'var(--color-line)'; e.target.style.background = 'var(--color-mist)' }}
+          onFocus={e => { e.target.style.borderColor = 'var(--color-signal)'; e.target.style.background = '#fff' }}
+          onBlur={e => { e.target.style.borderColor = 'var(--color-rule)'; e.target.style.background = 'var(--color-paper)' }}
         />
         <button
           type="submit"
@@ -263,7 +265,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
             width: '36px',
             height: '36px',
             borderRadius: '50%',
-            background: 'var(--color-navy)',
+            background: 'var(--color-signal)',
             border: 'none',
             display: 'grid',
             placeItems: 'center',
@@ -299,7 +301,7 @@ export function FloatingWidgets() {
 
   if (pathname.startsWith('/admin')) return null
 
-  const fabClass = formInView ? 'max-lg:invisible' : undefined
+  const fabClass = cn('print:hidden!', formInView && 'max-lg:invisible')
 
   const waUrl = `https://wa.me/${companyInfo.whatsapp}?text=${encodeURIComponent('Hi GEOS, I want to enquire about your fleet.')}`
 
@@ -320,7 +322,7 @@ export function FloatingWidgets() {
           width: '56px',
           height: '56px',
           borderRadius: '50%',
-          background: 'var(--color-navy)',
+          background: 'var(--color-signal)',
           border: '1px solid rgba(255,255,255,0.08)',
           display: 'grid',
           placeItems: 'center',
@@ -392,7 +394,7 @@ export function FloatingWidgets() {
         .typing-dots { display: inline-flex; gap: 3px; padding: 4px 0; }
         .typing-dots span {
           width: 6px; height: 6px; border-radius: 50%;
-          background: var(--color-slate-muted);
+          background: var(--color-ink-muted);
           animation: typing 1.2s infinite ease-in-out;
           display: inline-block;
         }

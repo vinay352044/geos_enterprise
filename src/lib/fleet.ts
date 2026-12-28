@@ -6,6 +6,8 @@ const CATEGORY_ORDER: VehicleCategory[] = ['Sedan', 'SUV', 'Luxury SUV', 'Tempo 
 export interface FleetCategory {
   category: VehicleCategory
   seats: number
+  /** Seats left for passengers: the driver takes one in a car */
+  passengers: number
   models: string[]
   uses: string[]
 }
@@ -14,10 +16,12 @@ export interface FleetCategory {
 export const FLEET: FleetCategory[] = CATEGORY_ORDER.flatMap((category) => {
   const inCategory = vehicles.filter((v) => v.category === category)
   if (inCategory.length === 0) return []
+  const seats = Math.max(...inCategory.map((v) => v.seatingCapacity))
   return [
     {
       category,
-      seats: Math.max(...inCategory.map((v) => v.seatingCapacity)),
+      seats,
+      passengers: seats <= 8 ? seats - 1 : seats,
       models: inCategory.map((v) => v.name),
       uses: [...new Set(inCategory.flatMap((v) => v.availableFor))].slice(0, 4),
     },

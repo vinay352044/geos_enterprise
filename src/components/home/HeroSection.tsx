@@ -1,121 +1,138 @@
-'use client'
+import Link from 'next/link'
+import { ArrowDown } from 'lucide-react'
+import { NightRoad } from '@/components/home/NightRoad'
 
-import { useState } from 'react'
-import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { ArrowRight, Phone } from 'lucide-react'
-import { NumberPlate } from '@/components/ui/NumberPlate'
-import { useAppDispatch } from '@/store'
-import { setPrefilledVehicleType, setTripDraft } from '@/store/slices/formSlice'
-import { PHONE_HREF, VEHICLE_CATEGORIES } from '@/lib/constants'
-import { companyInfo } from '@/data/companyInfo'
+const DOORS = [
+  {
+    href: '/#contract',
+    kind: 'Long-term',
+    title: 'Vehicles on contract',
+    text: 'Daily vehicles for PSUs, government bodies and industry, for months or years.',
+    action: 'See the contract fleet',
+  },
+  {
+    href: '/#trip',
+    kind: 'One-off',
+    title: 'A vehicle for a trip',
+    text: 'A car, a Traveller or a bus with a driver, for a day or a tour.',
+    action: 'Fill the request slip',
+  },
+  {
+    href: '/#buy',
+    kind: 'For sale',
+    title: 'Buy a used vehicle',
+    text: 'Vehicles retired from our own fleet, sold directly by GEOS.',
+    action: 'See vehicles for sale',
+  },
+]
 
-// Toyota Innova Crysta on an Indian highway
-const HERO_PHOTO = 'https://images.unsplash.com/photo-1627927141576-0256f4c21ab1?w=1920&q=75&auto=format'
+const MILESTONES = [
+  { top: 'Since', figure: '1988', bottom: 'Ahmedabad' },
+  { top: 'Fleet', figure: '500+', bottom: 'taxi plated' },
+  { top: 'Dispatch', figure: '24×7', bottom: 'day and night' },
+]
+
+function Moon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 1440 420"
+      preserveAspectRatio="xMaxYMin slice"
+      className="pointer-events-none absolute inset-x-0 top-0 hidden h-[420px] w-full lg:block"
+    >
+      <path
+        d="M52 18h.01M604 14h.01M820 58h.01M856 226h.01M905 318h.01M960 24h.01M1004 168h.01M1052 262h.01M1098 52h.01M1316 30h.01M1372 252h.01M1412 118h.01M1296 338h.01M1140 366h.01M1420 380h.01M940 392h.01M1338 190h.01M1022 96h.01"
+        stroke="#dfe6f3"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity=".6"
+      />
+      <path d="M884 122h.01M1060 372h.01M1352 312h.01M1398 56h.01M1000 30h.01" stroke="#f3f5fa" strokeWidth="3.4" strokeLinecap="round" />
+      <circle cx="1190" cy="158" r="124" fill="#f3e7b8" opacity=".04" />
+      <circle cx="1190" cy="158" r="88" fill="#f3e7b8" opacity=".07" />
+      <circle cx="1190" cy="158" r="58" fill="#f3e7b8" />
+      <circle cx="1170" cy="140" r="12" fill="#e0d09a" />
+      <circle cx="1212" cy="174" r="8" fill="#e0d09a" />
+      <circle cx="1182" cy="188" r="5" fill="#e0d09a" />
+    </svg>
+  )
+}
 
 export function HeroSection() {
-  const dispatch = useAppDispatch()
-  const [trip, setTrip] = useState({ pickup: '', drop: '', vehicle: '', date: '' })
-
-  const update =
-    (key: keyof typeof trip) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setTrip((t) => ({ ...t, [key]: e.target.value }))
-
-  const startRequest = (e: React.FormEvent) => {
-    e.preventDefault()
-    dispatch(
-      setTripDraft({ pickupLocation: trip.pickup, dropLocation: trip.drop, tripStartDate: trip.date }),
-    )
-    if (trip.vehicle) dispatch(setPrefilledVehicleType(trip.vehicle))
-    document.getElementById('call-basis-form')?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   return (
-    <section id="home" className="on-navy relative bg-navy-dark">
-      <div className="relative overflow-hidden">
-        <div className="relative h-[230px] overflow-hidden sm:h-[320px] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[59%]">
-          <motion.div
-            initial={{ x: -48 }}
-            animate={{ x: 0 }}
-            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-y-0 -left-12 right-0"
-          >
-            <Image
-              src={HERO_PHOTO}
-              alt="Toyota Innova Crysta driving on a highway"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 70vw"
-              className="object-cover object-[0%_62%] brightness-110 saturate-[1.25]"
-            />
-          </motion.div>
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-navy-dark to-transparent to-40% lg:hidden"
-          />
-          <div
-            aria-hidden
-            className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-navy-dark)_0%,rgb(10_31_69/0.86)_8%,rgb(10_31_69/0.55)_18%,rgb(10_31_69/0.22)_30%,rgb(10_31_69/0.06)_42%,transparent_55%)] lg:block"
-          />
-        </div>
+    <section
+      id="home"
+      className="relative overflow-hidden bg-[radial-gradient(60%_300px_at_50%_calc(100%_-_230px),#1e3a75_0%,rgb(30_58_117/0)_100%)]"
+    >
+      <Moon />
+      <div className="container-wide relative z-10 pt-[clamp(24px,3.4vw,46px)]">
+        <p className="rise mb-3 font-heading text-[clamp(15px,1.25vw,18px)] font-semibold uppercase tracking-[0.1em] text-glow">
+          Fleet and vehicle services, Ahmedabad
+        </p>
+        <h1 className="rise max-w-[980px] [--rise-delay:0.06s]">
+          Driving India’s public sector <span className="text-glow">since 1988</span>
+        </h1>
+        <p className="rise mt-5 max-w-[640px] text-[clamp(17px,1.5vw,20px)] text-mist [--rise-delay:0.14s]">
+          Vehicles on long-term contract, a vehicle for a single trip, and retired fleet vehicles for sale.
+          Commercially plated and run from Ahmedabad, with dispatch staffed day and night.
+        </p>
 
-        <div className="container-wide relative pb-12 pt-6 lg:flex lg:min-h-[600px] lg:flex-col lg:justify-center lg:pb-36 lg:pt-16">
-          <div className="max-w-[620px]">
-            <NumberPlate size="lg" className="mb-7 lg:mb-9">
-              100% Taxi Plated
-            </NumberPlate>
-            <h1 className="text-white">Contract fleet, ready for audit.</h1>
-            <p className="mt-6 max-w-[500px] text-[18px] leading-relaxed text-white/80">
-              500+ commercially registered sedans, SUVs, travellers and buses for PSUs, government
-              departments and companies across India. Run from Ahmedabad since 1988.
-            </p>
-            <a
-              href={PHONE_HREF}
-              className="mt-8 inline-flex items-center gap-3 font-heading text-[18px] font-bold text-white hover:text-plate"
-            >
-              <Phone size={18} className="text-plate" aria-hidden />
-              {companyInfo.phone}
-              <span className="font-body text-[14px] font-normal text-white/70">open 24×7</span>
-            </a>
-          </div>
+        <h2 className="rise mb-5 mt-[clamp(28px,3.2vw,40px)] text-[clamp(26px,2.6vw,34px)] font-semibold leading-[1.1] [--rise-delay:0.2s]">
+          What do you need?
+        </h2>
+        {/* Three highway signs */}
+        <div className="grid gap-[22px] md:grid-cols-3">
+          {DOORS.map((d, i) => (
+            <div key={d.href} className="rise" style={{ '--rise-delay': `${0.26 + i * 0.08}s` } as React.CSSProperties}>
+              <Link
+                href={d.href}
+                className="group flex h-full flex-col gap-2 rounded-2xl border-[3px] border-snow bg-signal px-[22px] py-5 text-white shadow-sign transition-[transform,filter] duration-200 hover:-translate-y-1 hover:brightness-110"
+              >
+                <span className="font-heading text-[16px] font-semibold uppercase leading-snug tracking-[0.14em] text-glow">
+                  {d.kind}
+                </span>
+                <span className="font-heading text-[clamp(28px,2.6vw,36px)] font-bold leading-[1.05]">{d.title}</span>
+                <span className="text-[16px] text-[#dbe4f6]">{d.text}</span>
+                <span className="mt-auto flex items-center gap-2.5 pt-2.5 font-semibold">
+                  <span className="grid h-[34px] w-[34px] flex-shrink-0 place-items-center overflow-hidden rounded-full bg-plate text-night">
+                    <ArrowDown
+                      size={20}
+                      strokeWidth={2.6}
+                      aria-hidden
+                      className="transition-transform duration-200 group-hover:translate-y-[3px]"
+                    />
+                  </span>
+                  {d.action}
+                </span>
+              </Link>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* First step of the booking form; carries over to the full request below */}
-      <div className="relative bg-gradient-to-b from-navy-dark from-50% to-white to-50% lg:-mt-20 lg:bg-none">
-        <div className="container-wide lg:translate-y-1/2">
-          <form
-            onSubmit={startRequest}
-            aria-label="Start a vehicle request"
-            className="grid gap-4 rounded-xl bg-white p-5 shadow-lift ring-1 ring-line sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.9fr_0.8fr_auto] lg:items-end lg:p-6"
-          >
-            <div>
-              <label htmlFor="hero-pickup" className="field-label">Pickup</label>
-              <input id="hero-pickup" className="field" placeholder="City or site" value={trip.pickup} onChange={update('pickup')} />
+      <div className="mt-5 lg:-mt-[3.2vw]">
+        <NightRoad />
+      </div>
+
+      {/* Milestone stones at the roadside */}
+      <div className="relative flow-root bg-night-deep">
+        <dl className="container-wide relative -mt-[46px] flex justify-center gap-[clamp(12px,7vw,110px)] pb-7">
+          {MILESTONES.map((m, i) => (
+            <div
+              key={m.top}
+              className="rise w-[clamp(92px,11vw,148px)] overflow-hidden rounded-t-full rounded-b-lg bg-snow text-center text-[#10182c]"
+              style={{ '--rise-delay': `${0.7 + i * 0.1}s` } as React.CSSProperties}
+            >
+              <dt className="bg-plate px-1.5 pb-1.5 pt-[22px] font-heading text-[clamp(12px,1vw,14px)] font-semibold uppercase tracking-[0.12em]">
+                {m.top}
+              </dt>
+              <dd className="px-1.5 pb-3 pt-2">
+                <span className="block font-heading text-[clamp(28px,3.2vw,42px)] font-bold leading-none">{m.figure}</span>
+                <span className="block text-[13px] leading-[1.3]">{m.bottom}</span>
+              </dd>
             </div>
-            <div>
-              <label htmlFor="hero-drop" className="field-label">Drop</label>
-              <input id="hero-drop" className="field" placeholder="City or site" value={trip.drop} onChange={update('drop')} />
-            </div>
-            <div className="hidden sm:block">
-              <label htmlFor="hero-vehicle" className="field-label">Vehicle</label>
-              <select id="hero-vehicle" className="field" value={trip.vehicle} onChange={update('vehicle')}>
-                <option value="">Not sure yet</option>
-                {VEHICLE_CATEGORIES.filter((c) => c !== 'All').map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
-            <div className="hidden sm:block">
-              <label htmlFor="hero-date" className="field-label">Start date</label>
-              <input id="hero-date" type="date" className="field" value={trip.date} onChange={update('date')} />
-            </div>
-            <button type="submit" className="btn btn-navy sm:col-span-2 lg:col-span-1">
-              Continue
-              <ArrowRight size={16} aria-hidden />
-            </button>
-          </form>
-        </div>
+          ))}
+        </dl>
       </div>
     </section>
   )

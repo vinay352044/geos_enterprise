@@ -1,5 +1,5 @@
-import type { Metadata } from 'next'
-import { Montserrat, Roboto, Roboto_Condensed } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Barlow, Barlow_Condensed, Courier_Prime } from 'next/font/google'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
@@ -9,19 +9,31 @@ import { QueryProvider } from '@/lib/queryProvider'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { UtilityBar } from '@/components/layout/UtilityBar'
-import { MobileMenu } from '@/components/layout/MobileMenu'
 import { MainWrapper } from '@/components/layout/MainWrapper'
 import { FloatingWidgets } from '@/components/layout/FloatingWidgets'
 import { SEO_DEFAULTS } from '@/lib/constants'
 import './globals.css'
 
-const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat', display: 'swap' })
-const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto', display: 'swap' })
-const robotoCondensed = Roboto_Condensed({
+const barlow = Barlow({
   subsets: ['latin'],
-  variable: '--font-roboto-condensed',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-barlow',
   display: 'swap',
 })
+const barlowCondensed = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-barlow-condensed',
+  display: 'swap',
+})
+const courierPrime = Courier_Prime({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-courier-prime',
+  display: 'swap',
+})
+
+export const viewport: Viewport = { themeColor: '#0b1730' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SEO_DEFAULTS.url),
@@ -101,7 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${roboto.variable} ${robotoCondensed.variable}`}
+      className={`${barlow.variable} ${barlowCondensed.variable} ${courierPrime.variable}`}
     >
       <head>
         <script
@@ -119,7 +131,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Navbar />
                 <MainWrapper>{children}</MainWrapper>
                 <Footer />
-                <MobileMenu />
                 <FloatingWidgets />
               </QueryProvider>
             </ReduxProvider>

@@ -6,7 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useAppDispatch } from '@/store'
-import { setPrefilledVehicleType } from '@/store/slices/formSlice'
+import { setRequestPrefill } from '@/store/slices/formSlice'
 import { ComplianceBadge } from '@/components/ui/ComplianceBadge'
 import type { Vehicle } from '@/types'
 
@@ -19,7 +19,7 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
   const router = useRouter()
 
   const handleRequestVehicle = () => {
-    dispatch(setPrefilledVehicleType(vehicle.category))
+    dispatch(setRequestPrefill({ vehicleType: vehicle.category }))
     const el = document.getElementById('call-basis-form')
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' })

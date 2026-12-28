@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { VehicleProfile } from '@/components/fleet/VehicleProfile'
+import { NightBay } from '@/components/marketplace/NightBay'
 import type { VehicleCategory } from '@/types'
 import { cn } from '@/lib/utils'
 
@@ -20,12 +20,12 @@ export function ListingGallery({ images, name, category }: ListingGalleryProps) 
 
   if (!current) {
     return (
-      <div className="self-start overflow-hidden rounded-xl border border-line bg-mist">
-        <div className="flex aspect-[16/10] items-end justify-center border-b-[3px] border-navy">
-          <VehicleProfile category={category} className="block h-auto w-[78%]" />
+      <div className="panel self-start overflow-hidden">
+        <div className="aspect-[16/10]">
+          <NightBay category={category} />
         </div>
-        <p className="bg-white px-5 py-4 text-[15px] text-slate-muted">
-          Photos on request. Message us on WhatsApp and we will send current pictures of this vehicle.
+        <p className="px-5 py-4 text-[16px] text-haze">
+          Message us on WhatsApp and we send current pictures of this vehicle.
         </p>
       </div>
     )
@@ -33,7 +33,7 @@ export function ListingGallery({ images, name, category }: ListingGalleryProps) 
 
   return (
     <div>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-mist">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] bg-panel-2">
         <Image
           key={current}
           src={current}
@@ -57,7 +57,7 @@ export function ListingGallery({ images, name, category }: ListingGalleryProps) 
               aria-pressed={src === current}
               className={cn(
                 'relative aspect-[4/3] overflow-hidden rounded-lg border-2',
-                src === current ? 'border-navy' : 'border-transparent opacity-75 hover:opacity-100',
+                src === current ? 'border-plate' : 'border-transparent opacity-75 hover:opacity-100',
               )}
             >
               <Image

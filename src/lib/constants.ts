@@ -1,8 +1,11 @@
 export const NAV_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'Marketplace', href: '/marketplace' },
-  { label: 'Our Story', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'On contract', href: '/#contract' },
+  { label: 'For a trip', href: '/#trip' },
+  { label: 'Buy used', href: '/marketplace' },
+  { label: 'Our fleet', href: '/#fleet' },
+  { label: 'Company file', href: '/#file' },
+  { label: 'Our story', href: '/about' },
+  { label: 'Questions', href: '/#faq' },
 ] as const
 
 export const VEHICLE_CATEGORIES = [
@@ -34,6 +37,8 @@ export const COMPANY = {
 } as const
 
 export const PHONE_HREF = `tel:+${COMPANY.phone.replace(/\D/g, '')}`
+
+export const PORTAL_URL = 'https://portal.geosenterprises.in/login'
 
 export const WHATSAPP_BASE = `https://wa.me/${COMPANY.whatsapp}?text=`
 

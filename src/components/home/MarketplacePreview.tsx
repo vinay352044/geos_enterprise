@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
 import { ListingCard } from '@/components/marketplace/ListingCard'
 import { Reveal } from '@/components/ui/Reveal'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { PHONE_HREF } from '@/lib/constants'
 import type { MarketplaceListing } from '@/types'
+
+const PREVIEW_COUNT = 4
 
 export function MarketplacePreview() {
   const [listings, setListings] = useState<MarketplaceListing[]>([])
@@ -15,35 +17,38 @@ export function MarketplacePreview() {
   useEffect(() => {
     fetch('/api/marketplace')
       .then((r) => r.json())
-      .then((d) => { if (d.success) setListings(d.data.slice(0, 3)) })
+      .then((d) => { if (d.success) setListings(d.data.slice(0, PREVIEW_COUNT)) })
       .catch(() => setListings([]))
       .finally(() => setLoading(false))
   }, [])
 
-  if (!loading && listings.length === 0) return null
-
   return (
-    <section className="section-py bg-white">
+    <section id="buy" className="section-py">
       <div className="container-wide">
         <SectionHeading
-          title="Buy a vehicle from our fleet"
-          subtitle="Pre-owned commercial vehicles with taxi plate papers and service records, sold by the people who ran them."
-          action={
-            <Link href="/marketplace" className="btn btn-outline">
-              See all vehicles
-              <ArrowRight size={16} aria-hidden />
-            </Link>
-          }
+          eyebrow="03 · For sale"
+          title="Buy a used vehicle"
+          subtitle="Take one home from our fleet. Vehicles retired from our own fleet, sold directly by GEOS."
+          action={<Link href="/marketplace" className="btn btn-line">See all vehicles for sale</Link>}
         />
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {loading
-            ? [0, 1, 2].map((i) => <div key={i} aria-hidden className="h-[480px] animate-pulse rounded-xl bg-mist" />)
-            : listings.map((listing, i) => (
-                <Reveal key={listing.id} delay={i * 0.08} className="h-full">
-                  <ListingCard listing={listing} />
-                </Reveal>
-              ))}
-        </div>
+        {!loading && listings.length === 0 ? (
+          <p className="panel mt-8 p-6 text-mist">
+            Nothing is listed here right now.{' '}
+            <a href={PHONE_HREF} className="font-semibold text-glow hover:underline">Call dispatch</a> to ask what is coming up for sale.
+          </p>
+        ) : (
+          <div className="mt-8 grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+            {loading
+              ? Array.from({ length: PREVIEW_COUNT }, (_, i) => (
+                  <div key={i} aria-hidden className="panel h-[400px] animate-pulse" />
+                ))
+              : listings.map((listing) => (
+                  <Reveal key={listing.id} className="h-full">
+                    <ListingCard listing={listing} />
+                  </Reveal>
+                ))}
+          </div>
+        )}
       </div>
     </section>
   )

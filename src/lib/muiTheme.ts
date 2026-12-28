@@ -3,20 +3,20 @@
 import { createTheme } from '@mui/material/styles'
 
 // Loaded with next/font in app/layout.tsx
-const HEADING_FONT = 'var(--font-montserrat), sans-serif'
-const BODY_FONT = 'var(--font-roboto), sans-serif'
+const HEADING_FONT = 'var(--font-barlow-condensed), sans-serif'
+const BODY_FONT = 'var(--font-barlow), sans-serif'
 
 export const geosTheme = createTheme({
   palette: {
     primary: {
-      main: '#0D2B5E',
-      light: '#1E40AF',
-      dark: '#0A1F45',
+      main: '#143F90',
+      light: '#2A5BB8',
+      dark: '#0B1730',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#1E40AF',
-      light: '#3B5FCC',
+      main: '#0B1730',
+      light: '#1C2E5A',
       contrastText: '#ffffff',
     },
     success: {
@@ -24,18 +24,18 @@ export const geosTheme = createTheme({
       contrastText: '#ffffff',
     },
     error: {
-      main: '#991B1B',
+      main: '#B81D33',
     },
     warning: {
-      main: '#F9C80E',
+      main: '#F6C21C',
     },
     background: {
       default: '#FFFFFF',
       paper: '#ffffff',
     },
     text: {
-      primary: '#334155',
-      secondary: '#56657C',
+      primary: '#1A2238',
+      secondary: '#4A5672',
     },
   },
   typography: {
@@ -47,13 +47,25 @@ export const geosTheme = createTheme({
     h5: { fontFamily: HEADING_FONT, fontWeight: 600 },
     h6: { fontFamily: HEADING_FONT, fontWeight: 600 },
     button: {
-      fontFamily: HEADING_FONT,
+      fontFamily: BODY_FONT,
       fontWeight: 600,
       textTransform: 'none',
       letterSpacing: '0.01em',
     },
   },
   components: {
+    // The site is night; admin sets its own light surface in app/admin/layout.tsx
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          backgroundColor: '#0B1730',
+          color: '#F3F5FA',
+          fontSize: '17px',
+          lineHeight: 1.55,
+          overflowX: 'clip',
+        },
+      },
+    },
     MuiButton: {
       styleOverrides: {
         root: {
@@ -65,14 +77,14 @@ export const geosTheme = createTheme({
           '&:hover': { boxShadow: 'none' },
         },
         containedPrimary: {
-          backgroundColor: '#0D2B5E',
-          '&:hover': { backgroundColor: '#1E40AF' },
+          backgroundColor: '#143F90',
+          '&:hover': { backgroundColor: '#0B1730' },
         },
         outlinedPrimary: {
           borderWidth: '1.5px',
-          borderColor: '#D8E0EB',
-          color: '#334155',
-          '&:hover': { borderWidth: '1.5px', borderColor: '#0D2B5E', backgroundColor: 'transparent' },
+          borderColor: '#76839F',
+          color: '#1A2238',
+          '&:hover': { borderWidth: '1.5px', borderColor: '#143F90', backgroundColor: 'transparent' },
         },
       },
     },
@@ -84,22 +96,22 @@ export const geosTheme = createTheme({
             borderRadius: '8px',
             backgroundColor: '#FFFFFF',
             '& fieldset': {
-              borderColor: '#D8E0EB',
+              borderColor: '#76839F',
               borderWidth: '1px',
             },
             '&:hover fieldset': {
-              borderColor: '#A9B8CD',
+              borderColor: '#4A5672',
             },
             '&.Mui-focused fieldset': {
-              borderColor: '#0D2B5E',
+              borderColor: '#143F90',
               borderWidth: '1.5px',
             },
           },
           '& .MuiInputLabel-root': {
             fontFamily: BODY_FONT,
-            color: '#56657C',
+            color: '#4A5672',
             '&.Mui-focused': {
-              color: '#0D2B5E',
+              color: '#143F90',
             },
           },
         },
