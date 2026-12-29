@@ -13,7 +13,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: 'What vehicles can I hire?',
-        a: 'Sedans, SUVs, luxury SUVs, Tempo Travellers, minibuses and buses. One vehicle or a hundred.',
+        a: 'Sedans, SUVs, Toyota Innova Crysta, Force Traveller (12 to 26 seats), minibuses, buses and ambulances, all with drivers.',
       },
       {
         q: 'Does the vehicle come with a driver?',
@@ -46,7 +46,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: 'Can your vehicles work outside Gujarat?',
-        a: 'Yes. Our cars run on All India Tourist Permits, and our Travellers, minibuses and buses on All India Contract Carriage Permits. Tell us the state and the site when you send your request.',
+        a: 'Yes. Our vehicles run on All India Tourist Permits. Tell us the state and the site when you send your request.',
       },
       {
         q: 'Do you give GST invoices?',

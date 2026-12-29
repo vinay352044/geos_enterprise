@@ -5,7 +5,7 @@ export * from './marketplace'
 export interface Client {
   id: string
   name: string
-  logoPath: string
+  logoPath: string | null
   category: 'Government/PSU' | 'Private/Foundation'
   description?: string
 }

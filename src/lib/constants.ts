@@ -21,7 +21,7 @@ export const VEHICLE_CATEGORIES = [
 export const SEO_DEFAULTS = {
   title: 'Car Rental, Contract Hire & Used Vehicles | GEOS Ahmedabad',
   description:
-    'Need a car on rent, long-term contract vehicle for your business, or a reliable used car in Ahmedabad? GEOS Enterprises serves contractors, corporates & individuals with flexible, affordable vehicle solutions across Gujarat.',
+    'GEOS Enterprises in Ahmedabad hires out cars, Travellers and buses for trips and contracts, and sells used vehicles from its own fleet.',
   keywords:
     'car rental Ahmedabad, car on rent Ahmedabad, used cars Ahmedabad, used vehicles Ahmedabad, contract hire Ahmedabad, long term car rental Ahmedabad, vehicle rental Gujarat, commercial vehicle rental Ahmedabad, taxi plated vehicles Gujarat, corporate fleet Ahmedabad, government fleet contractor Gujarat, ONGC vehicle contractor, BPCL fleet services, PSU vehicle provider India, GEOS Enterprises Ahmedabad',
   ogImage: '/images/og-image.jpg',

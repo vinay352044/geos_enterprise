@@ -1,46 +1,59 @@
 import { Marquee } from '@/components/ui/Marquee'
+import { SectionHeading } from '@/components/ui/SectionHeading'
 
-const QUOTES = [
+type Testimonial = {
+  quote: string
+  name: string
+  role: string
+  sample?: boolean // placeholder: shown in dev for layout, never in production
+}
+
+// Sample quotes from feat/client-logo-marquee. Replace with real, consented quotes and drop `sample`.
+const TESTIMONIALS: Testimonial[] = [
   {
-    lead: '40 vehicles in two weeks',
-    quote:
-      'We needed a 40-vehicle fleet across three states within two weeks. GEOS delivered: taxi-plated, GPS-tracked, full documentation. Their dispatch team works 24×7.',
-    name: 'Operations Director',
-    role: 'Infrastructure corporation',
+    sample: true,
+    quote: 'GEOS ma 9 varas thi gaadi chalavu chhu. Pagaar time par aave chhe ane gaadi hamesha service kareli hoy chhe.',
+    name: 'Ramesh Bhai',
+    role: 'Driver, GEOS fleet',
   },
   {
-    lead: 'Over a decade on contract',
-    quote:
-      'GEOS has been our fleet partner for over a decade. Their commitment to compliance and on-time deployment across our Gujarat operations has been exceptional.',
-    name: 'Procurement Lead',
-    role: 'Major PSU, oil and gas',
+    sample: true,
+    quote: 'On a night call the ambulance cannot fail. Ours is always fuelled, clean and on time, and the driver knows every lane in the city.',
+    name: 'Sister Priya',
+    role: 'Nurse, emergency response',
   },
   {
-    lead: 'No room for downtime',
-    quote:
-      'Emergency response means zero tolerance for downtime. GEOS maintains our support fleet with complete documentation, always audit-ready for government inspection.',
-    name: 'Fleet Manager',
-    role: 'Emergency response services',
+    sample: true,
+    quote: 'Roj savare 6 vage pickup, ek pan divas late nathi thayu. Plant shift ma pahochvanu tension nathi.',
+    name: 'Kiran Patel',
+    role: 'Plant staff, daily commute',
+  },
+  {
+    sample: true,
+    quote: 'Every vehicle comes with its permit, insurance and fitness papers ready. Audit time is easy for us now.',
+    name: 'Anil Mehta',
+    role: 'Admin, PSU site office',
   },
 ]
 
+const SHOWN = TESTIMONIALS.filter((t) => !t.sample || process.env.NODE_ENV !== 'production')
+
 export function Testimonials() {
+  if (SHOWN.length === 0) return null
+
   return (
-    <section aria-labelledby="testimonials-title" className="border-y border-line-dim bg-night-strip py-[clamp(40px,4.6vw,60px)]">
+    <section id="testimonials" className="section-py border-y border-line-dim bg-night-strip">
       <div className="container-wide">
-        <h2 id="testimonials-title" className="text-[clamp(30px,3.2vw,42px)]">What clients say</h2>
+        <SectionHeading title="People who ride with GEOS" subtitle="Drivers, crews, commuters and the teams who hire us." />
       </div>
-      <div className="mt-6">
-        <Marquee label="Client testimonials" duration={70}>
-          {QUOTES.map((q) => (
-            <figure
-              key={q.name}
-              className="panel mr-[18px] flex w-[min(84vw,520px)] flex-shrink-0 flex-col p-6"
-            >
-              <h3 className="text-glow">{q.lead}</h3>
-              <blockquote className="mt-2.5 text-mist">{q.quote}</blockquote>
-              <figcaption className="mt-auto pt-4 text-[15px] text-haze">
-                <span className="font-semibold text-snow">{q.name}</span>, {q.role}
+      <div className="mt-9">
+        <Marquee label="Testimonials" duration={60}>
+          {SHOWN.map((t) => (
+            <figure key={t.name} className="panel mr-4 flex w-[min(84vw,440px)] flex-shrink-0 flex-col p-6">
+              {t.sample && <span className="mb-3 self-start text-[13px] font-semibold text-glow">Sample quote, not from a real person</span>}
+              <blockquote className="text-mist">{t.quote}</blockquote>
+              <figcaption className="mt-auto pt-5 text-[15px] text-haze">
+                <span className="font-semibold text-snow">{t.name}</span>, {t.role}
               </figcaption>
             </figure>
           ))}

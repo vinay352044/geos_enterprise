@@ -26,9 +26,8 @@ export function MarketplacePreview() {
     <section id="buy" className="section-py">
       <div className="container-wide">
         <SectionHeading
-          eyebrow="03 · For sale"
-          title="Buy a used vehicle"
-          subtitle="Take one home from our fleet. Vehicles retired from our own fleet, sold directly by GEOS."
+          title="Used vehicles for sale"
+          subtitle="Retired from our own fleet, so we can show you the service records."
           action={<Link href="/marketplace" className="btn btn-line">See all vehicles for sale</Link>}
         />
         {!loading && listings.length === 0 ? (

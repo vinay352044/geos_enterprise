@@ -7,39 +7,38 @@
  * Indian commercial (taxi) plate: main action, road markings, headlights.
  */
 @theme {
-  --color-night: #0b1730;
-  --color-night-2: #0f1d3d;
-  --color-night-strip: #081127;
-  --color-night-deep: #070f22;
-  --color-panel: #101f3f;
-  --color-panel-2: #1c2e5a;
-  --color-line: #263a66;
-  --color-line-dim: #1c2c52;
+  --color-night: #0e141f;
+  --color-night-2: #131b29;
+  --color-night-strip: #0a0f18;
+  --color-night-deep: #080c13;
+  --color-panel: #151d2c;
+  --color-panel-2: #1d283b;
+  --color-line: #2a3447;
+  --color-line-dim: #1e2737;
 
-  --color-snow: #f3f5fa;
-  --color-mist: #c9d3e6;
-  --color-haze: #b4c0d9;
+  --color-snow: #f5f6f8;
+  --color-mist: #c6ccd6;
+  --color-haze: #98a2b3;
 
-  --color-plate: #f6c21c;
-  --color-glow: #ffd24a;
-  --color-signal: #143f90;
+  --color-plate: #f0b90b;
+  --color-glow: #f5c542;
+  --color-signal: #17336e;
 
-  --color-paper: #f4f6fa;
-  --color-ink: #1a2238;
-  --color-ink-muted: #4a5672;
-  --color-rule: #c5cddd;
-  --color-edge: #76839f;
+  --color-paper: #f7f7f5;
+  --color-ink: #131a26;
+  --color-ink-muted: #4d5666;
+  --color-rule: #d6d9de;
+  --color-edge: #858d9c;
   --color-stamp: #b81d33;
   --color-focus: #e8590c;
   --color-success: #17442a;
   --color-success-bg: #dff0e3;
 
-  --font-heading: var(--font-barlow-condensed), 'Arial Narrow', Arial, sans-serif;
-  --font-body: var(--font-barlow), 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: var(--font-courier-prime), 'Courier New', monospace;
+  --font-heading: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
+  --font-body: var(--font-instrument), 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: var(--font-instrument), 'Helvetica Neue', Arial, sans-serif;
 
-  --shadow-paper: 0 24px 50px rgb(2 6 16 / 0.5);
-  --shadow-sign: 0 0 0 5px var(--color-signal), 0 18px 36px rgb(2 6 16 / 0.55);
+  --shadow-paper: 0 20px 40px rgb(2 6 16 / 0.35);
 }
 
 @layer base {
@@ -65,21 +64,24 @@
   }
 
   h1 {
-    font-weight: 700;
-    font-size: clamp(46px, 6.6vw, 96px);
-    line-height: 0.96;
+    font-weight: 600;
+    font-size: clamp(40px, 5.4vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
   }
 
   h2 {
-    font-weight: 700;
-    font-size: clamp(36px, 4.4vw, 58px);
-    line-height: 1;
+    font-weight: 600;
+    font-size: clamp(30px, 3.2vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
   h3 {
     font-weight: 600;
-    font-size: 26px;
-    line-height: 1.1;
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
 
   a {
@@ -116,20 +118,10 @@
     padding-block: clamp(52px, 6vw, 84px);
   }
 
-  .eyebrow {
-    font-family: var(--font-heading);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-glow);
-  }
-
   .panel {
     background: var(--color-panel);
     border: 1px solid var(--color-line);
-    border-radius: 14px;
+    border-radius: 6px;
   }
 
   .text-link {
@@ -153,8 +145,8 @@
     gap: 10px;
     min-height: 48px;
     padding: 0 22px;
-    border-radius: 10px;
-    border: 2px solid transparent;
+    border-radius: 4px;
+    border: 1px solid transparent;
     font-family: var(--font-body);
     font-weight: 600;
     font-size: 16px;
@@ -212,7 +204,7 @@
     padding: 10px 12px;
     appearance: none;
     border: 1px solid var(--color-edge);
-    border-radius: 8px;
+    border-radius: 4px;
     background-color: #fff;
     font-family: var(--font-body);
     font-size: 16px;
@@ -255,132 +247,17 @@
     color: var(--color-stamp);
   }
 
-  /* Rubber stamp, for paper only */
+  /* Status mark on paper */
   .stamp {
     display: inline-block;
-    border: 2.5px solid var(--color-stamp);
-    border-radius: 6px;
-    padding: 7px 12px 4px;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-weight: 700;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-stamp);
-    transform: rotate(-4deg);
-  }
-}
-
-/* ─── Night road ───────────────────────────────────────────────────────────
-   One drawing unit is --u, so every layer keeps the same scale. Layers are
-   separate elements moved with transforms only, which keeps the loop on the
-   compositor. Road speed is 75.5 units a second for markings, lamps and wheels. */
-.night-road {
-  --u: calc(clamp(280px, 25vw, 640px) / 360);
-  position: relative;
-  height: calc(var(--u) * 360);
-  overflow: hidden;
-}
-
-.night-road > svg,
-.night-road > div {
-  position: absolute;
-  display: block;
-}
-
-.road-layer {
-  top: 0;
-  left: 0;
-  height: 100%;
-  max-width: none;
-  will-change: transform;
-}
-
-.road-skyline {
-  width: calc(var(--u) * 4320);
-  animation: road-skyline 190s linear infinite;
-}
-
-.road-lamps {
-  width: calc(var(--u) * 3060);
-  animation: road-lamps 4.503s linear infinite;
-}
-
-.road-van {
-  top: calc(var(--u) * 170);
-  left: calc(50% - var(--u) * 130);
-  width: calc(var(--u) * 520);
-  height: calc(var(--u) * 130);
-  animation: van-arrive 1.9s cubic-bezier(0.16, 0.84, 0.34, 1) both;
-}
-
-.van-body {
-  animation: van-bob 0.62s ease-in-out infinite alternate;
-}
-
-.van-beam {
-  animation: beam-on 0.5s 1.35s ease-out both;
-}
-
-.van-wheel {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wheel-spin 1.415s linear infinite;
-}
-
-@keyframes road-skyline {
-  to {
-    transform: translate3d(-33.3333%, 0, 0);
-  }
-}
-@keyframes road-lamps {
-  to {
-    transform: translate3d(-11.1111%, 0, 0);
-  }
-}
-@keyframes van-arrive {
-  from {
-    transform: translate3d(-75vw, 0, 0);
-  }
-}
-@keyframes van-bob {
-  to {
-    transform: translateY(-1.1px);
-  }
-}
-@keyframes beam-on {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes wheel-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Short stretch of road under inner page headers */
-.road-strip {
-  position: relative;
-  height: 44px;
-  overflow: hidden;
-  background: #1c2743;
-  border-block: 2px solid #33426a;
-}
-.road-strip::before {
-  content: '';
-  position: absolute;
-  top: 18px;
-  left: 0;
-  width: calc(100% + 68px);
-  height: 4px;
-  background: repeating-linear-gradient(90deg, var(--color-plate) 0 38px, transparent 38px 68px);
-  animation: road-strip 0.9s linear infinite;
-}
-@keyframes road-strip {
-  to {
-    transform: translate3d(-68px, 0, 0);
+    letter-spacing: 0.04em;
+    color: var(--color-signal);
   }
 }
 
@@ -403,16 +280,6 @@
       animation-timeline: view();
       animation-range: entry 0px entry 180px;
     }
-  }
-}
-
-.stamp-in {
-  animation: stamp-in 0.38s 0.15s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-}
-@keyframes stamp-in {
-  from {
-    opacity: 0;
-    transform: rotate(-14deg) scale(2.1);
   }
 }
 
@@ -439,14 +306,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .road-layer,
-  .road-van,
-  .van-body,
-  .van-beam,
-  .van-wheel,
-  .road-strip::before,
-  .rise,
-  .stamp-in {
+  .rise {
     animation: none;
   }
   .marquee {

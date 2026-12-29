@@ -64,9 +64,8 @@ export default function MarketplacePage() {
       </Suspense>
 
       <PageHeader
-        eyebrow="For sale"
-        title="Take one home from our fleet"
-        lead="Vehicles retired from our own fleet, sold directly by GEOS with service records and commercial papers."
+        title="Used vehicles from our fleet"
+        lead="We ran these ourselves. Each listing shows year, kilometres and price, and you can see the service records."
       >
         <ComplianceBadge label="100% Taxi Plated" size="medium" />
       </PageHeader>

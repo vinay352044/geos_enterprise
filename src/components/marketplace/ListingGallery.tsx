@@ -33,7 +33,7 @@ export function ListingGallery({ images, name, category }: ListingGalleryProps) 
 
   return (
     <div>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] bg-panel-2">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-panel-2">
         <Image
           key={current}
           src={current}

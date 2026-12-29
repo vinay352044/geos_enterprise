@@ -5,8 +5,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { Loader2, Phone } from 'lucide-react'
-import { VehicleProfile } from '@/components/fleet/VehicleProfile'
-import { TripIdeas } from '@/components/home/TripIdeas'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { useOtp } from '@/hooks/useOtp'
 import { useAppSelector } from '@/store'
@@ -37,9 +35,9 @@ const SERVICES = [
 ] as const
 
 const STEPS = [
-  { title: 'Fill the slip', text: 'Pick-up, date and the vehicle you want.' },
-  { title: 'We call you', text: 'A fleet manager, within 2 hours.' },
-  { title: 'Your vehicle arrives', text: 'Commercially plated, with its driver.' },
+  { title: 'Send the form', text: 'Pick-up, date, vehicle and your mobile number.' },
+  { title: 'We call you', text: 'Within 2 hours, with the price for your dates and route.' },
+  { title: 'Your vehicle arrives', text: 'With its driver, on a yellow commercial plate.' },
 ]
 
 /* A radio that looks like a tile: the input covers it, the span shows its state */
@@ -95,7 +93,6 @@ export function CallBasisForm() {
   } = useForm<LeadFormData>({ resolver: zodResolver(leadFormSchema), defaultValues: DEFAULTS })
 
   const startDate = useWatch({ control, name: 'tripStartDate' })
-  const vehicleType = useWatch({ control, name: 'vehicleType' })
 
   // Carry over what was picked elsewhere on the page
   useEffect(() => {
@@ -152,16 +149,15 @@ export function CallBasisForm() {
       <div className="container-wide grid items-start gap-x-14 gap-y-9 lg:grid-cols-[1fr_1.35fr]">
         <div className="lg:sticky lg:top-28">
           <SectionHeading
-            eyebrow="02 · One-off"
-            title="A vehicle for a trip"
-            subtitle="Fill one slip. A fleet manager calls you back within 2 hours."
+            title="Book a vehicle for a trip"
+            subtitle="Takes about a minute. You get a price on the call, and sending the request costs nothing."
           />
           <ol className="mt-6 flex flex-col gap-4">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex items-start gap-3.5">
                 <span
                   aria-hidden
-                  className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-plate font-heading text-[22px] font-bold leading-none text-night"
+                  className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full border border-line font-heading text-[16px] font-semibold text-glow"
                 >
                   {i + 1}
                 </span>
@@ -184,16 +180,14 @@ export function CallBasisForm() {
           </div>
         </div>
 
-        <div id="call-basis-form" className="rounded-[10px] bg-paper text-ink shadow-paper">
+        <div id="call-basis-form" className="rounded-md bg-paper text-ink shadow-paper">
           {/* Slip header, torn along the dashed line */}
-          <div className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b-2 border-dashed border-edge px-[clamp(18px,2.6vw,30px)] py-[18px]">
+          <div className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-rule px-[clamp(18px,2.6vw,30px)] py-[18px]">
             <div>
-              <p className="font-mono text-[22px] font-bold leading-tight tracking-[0.14em]">REQUEST SLIP</p>
-              <p className="mt-0.5 text-[14px] text-ink-muted">Fill one slip. We call in 2 hours.</p>
+              <p className="font-heading text-[22px] font-semibold leading-tight">Request a vehicle</p>
+              <p className="mt-0.5 text-[14px] text-ink-muted">We call back within 2 hours.</p>
             </div>
             <span className="stamp">100% Taxi Plated</span>
-            <span aria-hidden className="absolute -bottom-[11px] -left-[10px] h-5 w-5 rounded-full bg-night-2" />
-            <span aria-hidden className="absolute -bottom-[11px] -right-[10px] h-5 w-5 rounded-full bg-night-2" />
           </div>
 
           <div className="px-[clamp(18px,2.6vw,30px)] pb-7 pt-6">
@@ -201,7 +195,7 @@ export function CallBasisForm() {
               <form
                 onSubmit={handleSubmit(onDetails)}
                 noValidate
-                aria-label="Vehicle request slip"
+                aria-label="Vehicle request form"
                 className="grid gap-x-4 gap-y-[18px] sm:grid-cols-2"
               >
                 <fieldset className="min-w-0 sm:col-span-2">
@@ -251,14 +245,7 @@ export function CallBasisForm() {
                           {...register('vehicleType')}
                           className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
                         />
-                        <span className={cn(tile, 'flex-col justify-end px-3 pb-2 pt-2.5 leading-tight')}>
-                          <span aria-hidden className="mb-2 flex h-[42px] items-end">
-                            <VehicleProfile
-                              category={f.category}
-                              variant={vehicleType === f.category ? 'lit' : 'paper'}
-                              className="h-auto max-h-full w-auto max-w-full"
-                            />
-                          </span>
+                        <span className={cn(tile, 'flex-col justify-end px-3 py-3 leading-tight')}>
                           <span className="text-[16px] font-semibold">{f.category}</span>
                           <span className="text-[13px] opacity-85">up to {f.passengers}</span>
                         </span>
@@ -387,7 +374,7 @@ export function CallBasisForm() {
 
             {step === 'done' && (
               <div role="status" className="mx-auto max-w-[460px] py-10 text-center sm:py-16">
-                <span className="stamp stamp-in px-6 pb-2 pt-3 text-[clamp(22px,6vw,30px)]">Request sent</span>
+                <span className="stamp px-6 pb-2 pt-3 text-[clamp(22px,6vw,30px)]">Request sent</span>
                 <p className="mt-8 text-[18px]">
                   A fleet manager will call +91 {getValues('contactNumber')} within 2 hours.
                 </p>
@@ -404,7 +391,6 @@ export function CallBasisForm() {
           </div>
         </div>
       </div>
-      <TripIdeas />
     </section>
   )
 }

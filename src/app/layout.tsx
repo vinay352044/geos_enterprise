@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Barlow, Barlow_Condensed, Courier_Prime } from 'next/font/google'
+import { Archivo, Instrument_Sans } from 'next/font/google'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
@@ -14,26 +14,10 @@ import { FloatingWidgets } from '@/components/layout/FloatingWidgets'
 import { SEO_DEFAULTS } from '@/lib/constants'
 import './globals.css'
 
-const barlow = Barlow({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-barlow',
-  display: 'swap',
-})
-const barlowCondensed = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-barlow-condensed',
-  display: 'swap',
-})
-const courierPrime = Courier_Prime({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-courier-prime',
-  display: 'swap',
-})
+const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', display: 'swap' })
+const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' })
 
-export const viewport: Viewport = { themeColor: '#0b1730' }
+export const viewport: Viewport = { themeColor: '#0e141f' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SEO_DEFAULTS.url),
@@ -113,7 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${barlow.variable} ${barlowCondensed.variable} ${courierPrime.variable}`}
+      className={`${archivo.variable} ${instrument.variable}`}
     >
       <head>
         <script

@@ -44,9 +44,8 @@ export function CompanyFile() {
       <div className="container-wide grid items-start gap-x-12 gap-y-9 lg:grid-cols-[1fr_2fr] print:block">
         <div className="lg:sticky lg:top-28 print:hidden">
           <SectionHeading
-            eyebrow="Tender file"
-            title="The company file, ready for your bid evaluation"
-            subtitle="For procurement teams. What a tender asks about a fleet vendor, on one page."
+            title="Company details for your tender"
+            subtitle="GSTIN, fleet, permits and clients on one page. Print it for your bid file, or ask us to email the papers."
           />
           <div className="mt-6 flex flex-col items-start gap-3">
             <PrintButton />

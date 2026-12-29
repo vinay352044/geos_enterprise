@@ -76,9 +76,8 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Contact"
         title="Talk to dispatch"
-        lead="Quotes, tenders, contract queries or a vehicle you saw in the marketplace. Call for the fastest answer."
+        lead="Call for a price, a tender paper or a used vehicle. The phone is answered day and night; email within 24 hours."
       />
 
       <section className="section-py">
@@ -101,7 +100,7 @@ export default function ContactPage() {
                 </li>
               ))}
             </ul>
-            <div id="map" className="mt-8 scroll-mt-24 h-[280px] overflow-hidden rounded-[14px] border border-line bg-panel-2">
+            <div id="map" className="mt-8 scroll-mt-24 h-[280px] overflow-hidden rounded-md border border-line bg-panel-2">
               <iframe
                 src={companyInfo.mapEmbedUrl}
                 width="100%"
@@ -115,10 +114,10 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="self-start rounded-[10px] bg-paper p-5 text-ink shadow-paper sm:p-8">
+          <div className="self-start rounded-md bg-paper p-5 text-ink shadow-paper sm:p-8">
             {submitted ? (
               <div role="status" className="py-14 text-center">
-                <h2 className="stamp stamp-in px-6 pb-2 pt-3 text-[clamp(22px,6vw,30px)]">Message sent</h2>
+                <h2 className="stamp px-6 pb-2 pt-3 text-[clamp(22px,6vw,30px)]">Message sent</h2>
                 <p className="mt-7 text-[18px]">We reply within 24 hours.</p>
                 <button type="button" onClick={() => setSubmitted(false)} className="btn btn-line mt-8 text-signal">
                   Send another message

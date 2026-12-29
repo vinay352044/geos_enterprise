@@ -1,104 +1,166 @@
 'use client'
 
 import { useState } from 'react'
-import { VehicleProfile, VEHICLE_SCALE } from '@/components/fleet/VehicleProfile'
+import Image from 'next/image'
+import { AnimatePresence, MotionConfig, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { CoverageMap } from '@/components/home/CoverageMap'
 import { NumberPlate } from '@/components/ui/NumberPlate'
 import { RequestLink } from '@/components/ui/RequestLink'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { vehicles } from '@/data/vehicles'
 import { FLEET } from '@/lib/fleet'
 import { cn } from '@/lib/utils'
 
 const ON_EVERY_VEHICLE = [
-  { title: 'Yellow commercial plate', text: 'Registered to carry passengers for hire.' },
-  { title: 'All India permit', text: 'Tourist permit for cars, contract carriage for Travellers and buses.' },
-  { title: 'Commercial insurance', text: 'Valid cover for hired vehicles.' },
-  { title: 'Air conditioning', text: 'In every class, from sedan to bus.' },
-  { title: 'GPS tracking', text: 'Fitted across the hire fleet.' },
+  { title: 'Yellow commercial plate', text: 'Legal to hire. A private white plate is not.' },
+  { title: 'All India permit', text: 'All India Tourist Permit, for trips across state borders.' },
+  { title: 'Commercial insurance', text: 'Covered for carrying hired passengers.' },
+  { title: 'Air conditioning', text: 'Sedan to 40-seat bus, no exceptions.' },
+  { title: 'GPS tracking', text: 'So dispatch can locate a vehicle on duty.' },
 ]
 
-const LINEUP_COLUMNS = FLEET.map((f) => `${VEHICLE_SCALE[f.category].width}fr`).join(' ')
+const slug = (category: string) => category.toLowerCase().replace(/ /g, '-')
+const imageOf = (category: string) => `/images/fleet/${slug(category)}.png`
+const featuresOf = (category: string) =>
+  [...new Set(vehicles.filter((v) => v.category === category).flatMap((v) => v.features))].slice(0, 5)
 
-/** The yard at night. Choosing a class switches that vehicle's lights on. */
+/** Showroom: choose a class, drag or use the arrows to move between them. */
 export function FleetLineup() {
-  const [selected, setSelected] = useState(FLEET[1])
+  const [index, setIndex] = useState(1)
+  const selected = FLEET[index]
+  const step = (by: number) => setIndex((i) => (i + by + FLEET.length) % FLEET.length)
+
+  const still = useReducedMotion()
+  const tiltX = useSpring(useMotionValue(0), { stiffness: 150, damping: 18 })
+  const tiltY = useSpring(useMotionValue(0), { stiffness: 150, damping: 18 })
+  const tilt = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (still || e.pointerType !== 'mouse') return
+    const box = e.currentTarget.getBoundingClientRect()
+    tiltY.set(((e.clientX - box.left) / box.width - 0.5) * 12)
+    tiltX.set((0.5 - (e.clientY - box.top) / box.height) * 8)
+  }
+  const level = () => {
+    tiltX.set(0)
+    tiltY.set(0)
+  }
 
   return (
+    <MotionConfig reducedMotion="user">
     <section id="fleet" className="section-py overflow-hidden bg-night-2">
       <div className="container-wide">
         <SectionHeading
-          eyebrow="Our fleet"
-          title="Our vehicles. Our yard. Our drivers."
-          subtitle="Six vehicle classes, drawn to one scale. Pick one to switch its lights on."
+          title="From 4 passengers to 40"
+          subtitle="Pick a vehicle. Drag it or use the arrows to see the next one."
         />
 
-        {/* Phones scroll the line-up sideways so the scale stays honest */}
-        <div className="-mx-[clamp(18px,4vw,40px)] mt-8 overflow-x-auto px-[clamp(18px,4vw,40px)] lg:mx-0 lg:overflow-visible lg:px-0">
-          <div className="min-w-[920px] overflow-x-clip lg:overflow-visible">
-            <div className="grid items-end gap-x-4" style={{ gridTemplateColumns: LINEUP_COLUMNS }}>
-              {FLEET.map((f) => {
-                const active = f.category === selected.category
-                return (
-                  <button
-                    key={f.category}
-                    type="button"
-                    onClick={() => setSelected(f)}
-                    aria-pressed={active}
-                    className="group relative flex flex-col pt-2 text-left"
-                  >
-                    <span
-                      className={cn(
-                        'mb-3 text-[14px] leading-tight transition-colors',
-                        active ? 'text-snow' : 'text-haze group-hover:text-snow',
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'block font-heading text-[19px] font-semibold leading-tight',
-                          active && 'text-glow',
-                        )}
-                      >
-                        {f.category}
-                      </span>
-                      up to {f.passengers}
-                    </span>
-                    <span className="relative block">
-                      <span
-                        aria-hidden
-                        className={cn(
-                          'pointer-events-none absolute left-[96%] top-[24%] h-[74%] w-[170px] origin-left bg-gradient-to-r from-glow/45 to-transparent transition-[opacity,transform] duration-300 [clip-path:polygon(0_44%,100%_0,100%_100%,0_56%)]',
-                          active ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0',
-                        )}
-                      />
-                      <VehicleProfile
-                        category={f.category}
-                        variant={active ? 'lit' : 'parked'}
-                        className="relative -mb-[3px] block h-auto w-full"
-                      />
-                    </span>
-                  </button>
-                )
-              })}
+        <div className="mt-8 flex gap-2 overflow-x-auto pb-1">
+          {FLEET.map((f, i) => (
+            <button
+              key={f.category}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-pressed={i === index}
+              className={cn(
+                'min-h-11 flex-shrink-0 rounded border px-4 text-[15px] font-semibold transition-colors',
+                i === index ? 'border-plate bg-plate text-night' : 'border-line text-mist hover:border-plate',
+              )}
+            >
+              {f.category}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-5 grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+          <div className="[perspective:1100px]">
+            <motion.div
+              onPointerMove={tilt}
+              onPointerLeave={level}
+              style={{ rotateX: tiltX, rotateY: tiltY }}
+              className="relative aspect-[16/10] overflow-hidden rounded-md border border-line bg-[radial-gradient(70%_60%_at_50%_62%,var(--color-panel-2),var(--color-night))]"
+            >
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.div
+                  key={selected.category}
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.5}
+                  onDragEnd={(_, info) => {
+                    if (Math.abs(info.offset.x) > 60) step(info.offset.x < 0 ? 1 : -1)
+                  }}
+                  initial={{ opacity: 0, x: 60 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -60 }}
+                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
+                >
+                  <Image
+                    src={imageOf(selected.category)}
+                    alt={`Illustration of a ${selected.category.toLowerCase()}`}
+                    fill
+                    draggable={false}
+                    sizes="(min-width: 1024px) 700px, 100vw"
+                    className="pointer-events-none object-contain p-6"
+                  />
+                </motion.div>
+              </AnimatePresence>
+              <p className="pointer-events-none absolute bottom-2 left-3 text-[12px] text-haze">
+                Illustrative AI image. Not a GEOS vehicle.
+              </p>
+              {[-1, 1].map((by) => (
+                <button
+                  key={by}
+                  type="button"
+                  onClick={() => step(by)}
+                  aria-label={by < 0 ? 'Previous vehicle' : 'Next vehicle'}
+                  className={cn(
+                    'absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded border border-line bg-night/80 hover:border-plate',
+                    by < 0 ? 'left-3' : 'right-3',
+                  )}
+                >
+                  {by < 0 ? <ChevronLeft size={22} aria-hidden /> : <ChevronRight size={22} aria-hidden />}
+                </button>
+              ))}
+            </motion.div>
+          </div>
+
+          <div aria-live="polite" className="panel flex flex-col gap-5 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <NumberPlate size="md">Taxi Plated</NumberPlate>
+              <span className="text-[15px] font-semibold text-glow">Up to {selected.passengers} passengers</span>
             </div>
-            <div aria-hidden className="h-6 border-y-2 border-[#33426a] bg-[#1c2743]" />
+            <div>
+              <h3 className="text-[28px]">{selected.category}</h3>
+              <p className="mt-1 text-mist">{selected.models.join(', ')}</p>
+            </div>
+            <dl className="space-y-4 text-[15px]">
+              <div>
+                <dt className="font-semibold">Equipment</dt>
+                <dd className="text-haze">{featuresOf(selected.category).join(', ')}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold">Used for</dt>
+                <dd className="text-haze">{selected.uses.join(', ')}</dd>
+              </div>
+            </dl>
+            <RequestLink vehicleType={selected.category} className="btn btn-plate mt-auto">
+              Request this vehicle
+            </RequestLink>
           </div>
         </div>
 
-        <div
-          aria-live="polite"
-          className="panel mt-6 grid gap-x-10 gap-y-5 p-5 sm:p-6 lg:grid-cols-[auto_1fr_1.3fr_auto] lg:items-center"
-        >
-          <NumberPlate size="md" className="justify-self-start">Taxi Plated</NumberPlate>
+        <div className="panel mt-5 grid items-center gap-8 p-6 lg:grid-cols-[1.35fr_1fr]">
+          <CoverageMap drawKey={selected.category} />
           <div>
-            <h3>{selected.category}, seats up to {selected.passengers}</h3>
-            <p className="mt-1 text-[16px] text-haze">{selected.models.join(', ')}</p>
+            <h3 className="text-[28px]">Where your {selected.category === 'SUV' ? 'SUV' : selected.category.toLowerCase()} can go</h3>
+            <p className="mt-3 text-mist">
+              Booked from Ahmedabad, across Gujarat and beyond it on an All India Tourist Permit.
+            </p>
+            <p className="mt-2 text-[14px] text-haze">The routes shown are examples of destinations, not depots.</p>
+            <div className="relative mt-4 aspect-[16/9]">
+              <Image src={imageOf(selected.category)} alt="" fill sizes="420px" className="object-contain" />
+            </div>
           </div>
-          <p className="text-[16px] text-mist">
-            <span className="block text-[15px] text-haze">Usually hired for</span>
-            {selected.uses.join(', ')}
-          </p>
-          <RequestLink vehicleType={selected.category} className="btn btn-plate">
-            Request this vehicle
-          </RequestLink>
         </div>
 
         <h3 className="mt-10">On every vehicle, whichever you pick</h3>
@@ -112,5 +174,6 @@ export function FleetLineup() {
         </ul>
       </div>
     </section>
+    </MotionConfig>
   )
 }

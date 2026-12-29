@@ -80,7 +80,7 @@ export function Navbar() {
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
             aria-expanded={mobileOpen}
-            className="-mr-2 grid h-12 w-12 place-items-center rounded-[10px] xl:hidden"
+            className="-mr-2 grid h-12 w-12 place-items-center rounded-md xl:hidden"
           >
             <Menu size={26} aria-hidden />
           </button>
@@ -113,7 +113,7 @@ export function Navbar() {
                 autoFocus
                 onClick={close}
                 aria-label="Close menu"
-                className="grid h-12 w-12 flex-shrink-0 place-items-center self-end rounded-[10px]"
+                className="grid h-12 w-12 flex-shrink-0 place-items-center self-end rounded-md"
               >
                 <X size={26} aria-hidden />
               </button>

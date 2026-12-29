@@ -15,12 +15,12 @@ function getBotReply(text: string): string {
   if (t.includes('price') || t.includes('cost') || t.includes('rate'))
     return 'Pricing depends on vehicle type, contract length, and route. Share your trip details and we\'ll send a tailored quote within 2 hours.'
   if (t.includes('book') || t.includes('rent'))
-    return 'You can book a vehicle via our booking form, or WhatsApp us at +91-92274-76900. Which vehicle category — Sedan, SUV, Minibus, Bus?'
+    return 'Send the request slip on the homepage, or WhatsApp us at +91-92274-76900.'
   if (t.includes('available') || t.includes('fleet'))
-    return 'We operate Sedans, SUVs, Luxury SUVs, Tempo Travellers, Minibuses and Buses — 500+ vehicles, all 100% taxi-plated.'
+    return 'We operate Sedans, SUVs, Luxury SUVs, Tempo Travellers, Minibuses and Buses — 500+ vehicles, all on commercial plates.'
   if (t.includes('hello') || t.includes('hi') || t.includes('hey'))
-    return 'Hi there! Tell me what you\'re looking for — vehicle on rent, contract hire, or a used vehicle from our marketplace?'
-  return 'Got it — one of our fleet specialists will reach out shortly. You can also book directly via the form or call us 24×7.'
+    return 'Hello. Do you need a vehicle for a trip, a contract, or a used one to buy?'
+  return 'This chat does not reach our team. Send the request slip on the homepage, or call +91-92274-76900 at any hour.'
 }
 
 function ChatPanel({ onClose }: { onClose: () => void }) {
@@ -61,7 +61,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
         overflow: 'hidden',
         border: '1px solid rgba(0,0,0,0.06)',
         transformOrigin: 'bottom right',
-        animation: 'chat-pop 0.3s cubic-bezier(0.34,1.56,0.64,1)',
+        animation: 'chat-pop 0.3s cubic-bezier(0.16,1,0.3,1)',
       }}
       role="dialog"
       aria-label="GEOS chat"

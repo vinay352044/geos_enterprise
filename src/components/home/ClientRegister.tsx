@@ -76,7 +76,7 @@ export function ClientRegister() {
     <section className="section-py bg-night-2">
       <div className="container-wide">
         <SectionHeading
-          title="What we run, and for whom"
+          title="Client contracts"
           subtitle="Crew rotations, plant shifts, project sites and emergency response."
         />
         <div className="mt-8 rounded-md bg-paper px-[clamp(18px,3vw,40px)] py-4 text-ink shadow-paper">

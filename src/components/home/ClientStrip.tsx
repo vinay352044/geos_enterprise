@@ -1,26 +1,31 @@
+import Image from 'next/image'
 import { Marquee } from '@/components/ui/Marquee'
-import { CLIENT_NAMES } from '@/data/clients'
+import { clients } from '@/data/clients'
 
 export function ClientStrip() {
   return (
-    <section aria-label="Clients" className="border-y border-line-dim bg-night-strip">
-      <div className="container-wide flex flex-col gap-x-11 gap-y-3 py-6 lg:flex-row lg:items-center">
-        <p className="flex-shrink-0 text-[15px] font-medium leading-snug text-haze lg:w-[230px]">
-          PSUs, emergency services and industry we drive for
-        </p>
-        <div className="min-w-0 flex-1">
-          <Marquee label="Client names" duration={36}>
-            <ul className="flex font-heading text-[24px] font-semibold uppercase tracking-[0.05em] text-[#e6ebf5]">
-              {CLIENT_NAMES.map((name) => (
-                <li key={name} className="flex items-center whitespace-nowrap">
-                  {name}
-                  <span aria-hidden className="mx-6 h-1 w-6 rounded-full bg-plate/70" />
-                </li>
-              ))}
-            </ul>
-          </Marquee>
-        </div>
-      </div>
+    <section aria-label="Clients" className="bg-paper py-8 text-ink">
+      <p className="container-wide mb-5 text-center text-[15px] font-medium text-ink-muted">Who we have driven for</p>
+      <Marquee label="Client logos" duration={45}>
+        <ul className="flex items-center">
+          {clients.map((c) => (
+            <li key={c.id} className="flex h-16 w-[190px] flex-shrink-0 items-center justify-center px-5">
+              {c.logoPath ? (
+                <Image
+                  src={c.logoPath}
+                  alt={c.description ?? c.name}
+                  width={200}
+                  height={56}
+                  unoptimized
+                  className="h-12 w-auto max-w-[150px] object-contain"
+                />
+              ) : (
+                <span className="font-heading text-[26px] font-semibold">{c.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Marquee>
     </section>
   )
 }

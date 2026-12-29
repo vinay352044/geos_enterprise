@@ -30,7 +30,7 @@ export function Footer() {
               GEOS Enterprises
             </span>
           </div>
-          <p className="mb-4 mt-3">Fleet and vehicle services since 1988.</p>
+          <p className="mb-4 mt-3">Vehicle hire, contracts and used vehicle sales in Ahmedabad since 1988.</p>
           <ComplianceBadge label="100% Taxi Plated" />
         </div>
 

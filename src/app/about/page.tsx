@@ -1,9 +1,9 @@
+import { AnimatedText } from '@/components/ui/AnimatedText'
 import type { Metadata } from 'next'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ComplianceBadge } from '@/components/ui/ComplianceBadge'
 import { Reveal } from '@/components/ui/Reveal'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { ClientRegister } from '@/components/home/ClientRegister'
 import { CTABanner } from '@/components/home/CTABanner'
 import { FounderQuote } from '@/components/home/StorySection'
 import { StoryTimeline } from '@/components/home/StoryTimeline'
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   description:
     'George Varghese founded GEOS Enterprises in Ahmedabad in 1988. Commercially plated fleets for government, energy and infrastructure clients ever since.',
   alternates: { canonical: `${SEO_DEFAULTS.url}/about` },
+  openGraph: { title: 'GEOS since 1988', url: `${SEO_DEFAULTS.url}/about`, images: [SEO_DEFAULTS.ogImage] },
 }
 
 const CREDENTIALS = [
@@ -28,10 +29,8 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Our story"
-        title="On the road since 1988"
-        lead="From government departments to the energy sector, GEOS Enterprises has supplied compliant fleets for over three decades."
-        vehicle="Tempo Traveller"
+        title="GEOS since 1988"
+        lead="George Varghese started GEOS in Ahmedabad. It runs cars, Travellers and buses for government and industry."
       >
         <ComplianceBadge label="100% Taxi Plated" size="medium" />
       </PageHeader>
@@ -39,24 +38,26 @@ export default function AboutPage() {
       <section className="section-py bg-night-2">
         <div className="container-wide grid items-start gap-x-14 gap-y-9 lg:grid-cols-[1.4fr_1fr]">
           <Reveal>
-            <h2>Three decades of contract transport</h2>
+            <h2>
+              <AnimatedText text="How a local contractor came to run government fleets" />
+            </h2>
             <div className="mt-6 max-w-[620px] space-y-4 text-[18px] text-mist">
               <p>
                 In 1988, <strong className="font-semibold text-snow">George Varghese</strong> founded GEOS Enterprises
-                with one conviction: India&apos;s growing infrastructure needed fleet partners it could rely on.
+                in Ahmedabad as a local transport contractor.
               </p>
               <p>
-                What began as a local transport contractor grew into government and corporate fleet provisioning, with
-                long-standing relationships across India&apos;s energy, mining and infrastructure sectors.
+                The work grew into contract fleets for government bodies and companies in energy, mining and
+                infrastructure.
               </p>
               <p>
-                Today the company runs a fully commercially plated fleet, from executive cars to 40-seat buses, and
-                sells its retired vehicles directly to the public.
+                Today every vehicle we run has a commercial plate, from sedans to 40-seat buses. When we retire one, we
+                sell it to the public ourselves.
               </p>
             </div>
           </Reveal>
           <Reveal>
-            <dl className="panel rounded-2xl px-6 py-2">
+            <dl className="panel rounded-md px-6 py-2">
               {CREDENTIALS.map((c) => (
                 <div key={c.label} className="border-b border-line py-4 last:border-0">
                   <dt className="text-[15px] text-haze">{c.label}</dt>
@@ -78,7 +79,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <ClientRegister />
       <CTABanner />
     </>
   )

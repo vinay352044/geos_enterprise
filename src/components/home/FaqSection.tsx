@@ -19,7 +19,7 @@ export function FaqSection() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <div className="container-wide grid items-start gap-x-14 gap-y-6 lg:grid-cols-[1fr_2fr]">
         <div className="lg:sticky lg:top-28">
-          <SectionHeading eyebrow="Questions" title="Good to know" />
+          <SectionHeading title="Common questions" />
           <p className="mt-3.5 text-mist">
             Something else?{' '}
             <a href={PHONE_HREF} className="font-semibold text-glow hover:underline">Call dispatch</a>, day or night.

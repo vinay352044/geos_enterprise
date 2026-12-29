@@ -3,19 +3,19 @@
 import { createTheme } from '@mui/material/styles'
 
 // Loaded with next/font in app/layout.tsx
-const HEADING_FONT = 'var(--font-barlow-condensed), sans-serif'
-const BODY_FONT = 'var(--font-barlow), sans-serif'
+const HEADING_FONT = 'var(--font-archivo), sans-serif'
+const BODY_FONT = 'var(--font-instrument), sans-serif'
 
 export const geosTheme = createTheme({
   palette: {
     primary: {
-      main: '#143F90',
+      main: '#17336E',
       light: '#2A5BB8',
-      dark: '#0B1730',
+      dark: '#0E141F',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#0B1730',
+      main: '#0E141F',
       light: '#1C2E5A',
       contrastText: '#ffffff',
     },
@@ -58,7 +58,7 @@ export const geosTheme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         body: {
-          backgroundColor: '#0B1730',
+          backgroundColor: '#0E141F',
           color: '#F3F5FA',
           fontSize: '17px',
           lineHeight: 1.55,
@@ -77,14 +77,14 @@ export const geosTheme = createTheme({
           '&:hover': { boxShadow: 'none' },
         },
         containedPrimary: {
-          backgroundColor: '#143F90',
-          '&:hover': { backgroundColor: '#0B1730' },
+          backgroundColor: '#17336E',
+          '&:hover': { backgroundColor: '#0E141F' },
         },
         outlinedPrimary: {
           borderWidth: '1.5px',
           borderColor: '#76839F',
           color: '#1A2238',
-          '&:hover': { borderWidth: '1.5px', borderColor: '#143F90', backgroundColor: 'transparent' },
+          '&:hover': { borderWidth: '1.5px', borderColor: '#17336E', backgroundColor: 'transparent' },
         },
       },
     },
@@ -103,7 +103,7 @@ export const geosTheme = createTheme({
               borderColor: '#4A5672',
             },
             '&.Mui-focused fieldset': {
-              borderColor: '#143F90',
+              borderColor: '#17336E',
               borderWidth: '1.5px',
             },
           },
@@ -111,7 +111,7 @@ export const geosTheme = createTheme({
             fontFamily: BODY_FONT,
             color: '#4A5672',
             '&.Mui-focused': {
-              color: '#143F90',
+              color: '#17336E',
             },
           },
         },

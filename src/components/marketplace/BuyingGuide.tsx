@@ -3,7 +3,7 @@ import { StepList } from '@/components/ui/StepList'
 
 const STEPS = [
   { title: 'Ask about the vehicle', text: 'Message us on WhatsApp or call. Give the vehicle name and its year.' },
-  { title: 'See it in person', text: 'Arrange a time with us to look it over before you decide.' },
+  { title: 'See it in person', text: 'Arrange a time with us and check it inside and out before you decide.' },
   { title: 'Check its papers', text: 'Registration, insurance, permit and service records.' },
   { title: 'Transfer the ownership', text: 'The registration moves to your name at the transport office (RTO).' },
 ]
@@ -15,7 +15,7 @@ export function BuyingGuide() {
       <div className="container-wide">
         <SectionHeading
           title="How buying from us works"
-          subtitle="You deal with GEOS, the owner of the vehicle. There is no dealer in between."
+          subtitle="Four steps, all with GEOS, the owner of the vehicle."
         />
         <StepList steps={STEPS} className="mt-9" />
         <p className="panel mt-9 max-w-[820px] p-5 text-mist">
