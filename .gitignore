@@ -44,3 +44,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local AI tooling / skills (not shared)
+/.claude/
+/.agents/
+/docs/
+/.superpowers/
+skills-lock.json
+CLAUDE.local.md
