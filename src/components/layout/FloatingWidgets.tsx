@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 import { MessageCircle, X, Send } from 'lucide-react'
 import { companyInfo } from '@/data/companyInfo'
+import { cn } from '@/lib/utils'
 
 type Message = { from: 'bot' | 'user'; text: string }
 
@@ -13,17 +15,17 @@ function getBotReply(text: string): string {
   if (t.includes('price') || t.includes('cost') || t.includes('rate'))
     return 'Pricing depends on vehicle type, contract length, and route. Share your trip details and we\'ll send a tailored quote within 2 hours.'
   if (t.includes('book') || t.includes('rent'))
-    return 'You can book a vehicle via our booking form, or WhatsApp us at +91-92274-76900. Which vehicle category — Sedan, SUV, Minibus, Bus?'
+    return 'Send the request slip on the homepage, or WhatsApp us at +91-92274-76900.'
   if (t.includes('available') || t.includes('fleet'))
-    return 'We operate Sedans, SUVs, Luxury SUVs, Tempo Travellers, Minibuses and Buses — 500+ vehicles, all 100% taxi-plated.'
+    return 'We operate Sedans, SUVs, Luxury SUVs, Tempo Travellers, Minibuses and Buses — 500+ vehicles, all on commercial plates.'
   if (t.includes('hello') || t.includes('hi') || t.includes('hey'))
-    return 'Hi there! Tell me what you\'re looking for — vehicle on rent, contract hire, or a used vehicle from our marketplace?'
-  return 'Got it — one of our fleet specialists will reach out shortly. You can also book directly via the form or call us 24×7.'
+    return 'Hello. Do you need a vehicle for a trip, a contract, or a used one to buy?'
+  return 'This chat does not reach our team. Send the request slip on the homepage, or call +91-92274-76900 at any hour.'
 }
 
 function ChatPanel({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<Message[]>([
-    { from: 'bot', text: 'Hello from GEOS 👋 How can we help you today?' },
+    { from: 'bot', text: 'Hello from GEOS. What do you need a vehicle for?' },
   ])
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
@@ -59,7 +61,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
         overflow: 'hidden',
         border: '1px solid rgba(0,0,0,0.06)',
         transformOrigin: 'bottom right',
-        animation: 'chat-pop 0.3s cubic-bezier(0.34,1.56,0.64,1)',
+        animation: 'chat-pop 0.3s cubic-bezier(0.16,1,0.3,1)',
       }}
       role="dialog"
       aria-label="GEOS chat"
@@ -67,7 +69,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
       {/* Header */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #0a0f1c 0%, #1a2332 100%)',
+          background: 'var(--color-signal)',
           padding: '18px 20px',
           display: 'flex',
           alignItems: 'center',
@@ -80,10 +82,10 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
             width: '40px',
             height: '40px',
             borderRadius: '50%',
-            background: '#c8956c',
+            background: 'var(--color-plate)',
             display: 'grid',
             placeItems: 'center',
-            color: '#0a0f1c',
+            color: 'var(--color-night)',
             fontFamily: 'var(--font-heading)',
             fontWeight: 800,
             fontSize: '16px',
@@ -101,18 +103,18 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
               height: '12px',
               borderRadius: '50%',
               background: '#22c55e',
-              border: '2px solid #0a0f1c',
+              border: '2px solid var(--color-signal)',
             }}
           />
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '14px' }}>
+          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '20px' }}>
             GEOS Support
           </div>
           <div
             style={{
-              fontSize: '11px',
-              color: 'rgba(255,255,255,0.55)',
+              fontSize: '13px',
+              color: 'rgba(255,255,255,0.8)',
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
@@ -150,7 +152,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
-          background: '#fafaf8',
+          background: 'var(--color-paper)',
           minHeight: '260px',
           maxHeight: '360px',
           overflowY: 'auto',
@@ -171,11 +173,11 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
               style={{
                 padding: '10px 14px',
                 borderRadius: m.from === 'user' ? '14px 4px 14px 14px' : '4px 14px 14px 14px',
-                fontSize: '13.5px',
+                fontSize: '15px',
                 lineHeight: 1.5,
-                background: m.from === 'user' ? '#0a0f1c' : '#fff',
-                color: m.from === 'user' ? '#fff' : '#2d3036',
-                border: m.from === 'user' ? 'none' : '1px solid #e5e2dd',
+                background: m.from === 'user' ? 'var(--color-signal)' : '#fff',
+                color: m.from === 'user' ? '#fff' : 'var(--color-ink)',
+                border: m.from === 'user' ? 'none' : '1px solid var(--color-rule)',
               }}
             >
               {m.text}
@@ -190,7 +192,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
                 padding: '10px 14px',
                 borderRadius: '4px 14px 14px 14px',
                 background: '#fff',
-                border: '1px solid #e5e2dd',
+                border: '1px solid var(--color-rule)',
               }}
             >
               <span className="typing-dots">
@@ -207,18 +209,18 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
                 key={q}
                 onClick={() => send(q)}
                 style={{
-                  fontSize: '11.5px',
+                  fontSize: '14px',
                   fontWeight: 500,
                   padding: '6px 12px',
                   borderRadius: '999px',
                   background: '#fff',
-                  border: '1px solid #e5e2dd',
-                  color: '#0a0f1c',
+                  border: '1px solid var(--color-rule)',
+                  color: 'var(--color-signal)',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.background = '#0a0f1c'; e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = '#0a0f1c' }}
-                onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#0a0f1c'; e.currentTarget.style.borderColor = '#e5e2dd' }}
+                onMouseEnter={e => { e.currentTarget.style.background = 'var(--color-signal)'; e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = 'var(--color-signal)' }}
+                onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--color-signal)'; e.currentTarget.style.borderColor = 'var(--color-rule)' }}
               >
                 {q}
               </button>
@@ -233,7 +235,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
           display: 'flex',
           gap: '8px',
           padding: '12px',
-          borderTop: '1px solid #e5e2dd',
+          borderTop: '1px solid var(--color-rule)',
           background: '#fff',
         }}
         onSubmit={(e) => { e.preventDefault(); send(input) }}
@@ -245,16 +247,17 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
           onChange={(e) => setInput(e.target.value)}
           style={{
             flex: 1,
-            border: '1px solid #e5e2dd',
+            border: '1px solid var(--color-rule)',
             borderRadius: '999px',
             padding: '9px 14px',
             fontFamily: 'var(--font-body)',
-            fontSize: '13px',
-            background: '#fafaf8',
+            fontSize: '16px',
+            minWidth: 0,
+            background: 'var(--color-paper)',
             outline: 'none',
           }}
-          onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff' }}
-          onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8' }}
+          onFocus={e => { e.target.style.borderColor = 'var(--color-signal)'; e.target.style.background = '#fff' }}
+          onBlur={e => { e.target.style.borderColor = 'var(--color-rule)'; e.target.style.background = 'var(--color-paper)' }}
         />
         <button
           type="submit"
@@ -262,7 +265,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
             width: '36px',
             height: '36px',
             borderRadius: '50%',
-            background: '#0a0f1c',
+            background: 'var(--color-signal)',
             border: 'none',
             display: 'grid',
             placeItems: 'center',
@@ -281,6 +284,24 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
 
 export function FloatingWidgets() {
   const [chatOpen, setChatOpen] = useState(false)
+  const [formInView, setFormInView] = useState(false)
+  const pathname = usePathname()
+
+  // On phones the buttons would sit on top of the booking form's fields
+  useEffect(() => {
+    const form = document.getElementById('call-basis-form')
+    if (!form) return
+    const io = new IntersectionObserver(([entry]) => setFormInView(entry.isIntersecting))
+    io.observe(form)
+    return () => {
+      io.disconnect()
+      setFormInView(false)
+    }
+  }, [pathname])
+
+  if (pathname.startsWith('/admin')) return null
+
+  const fabClass = cn('print:hidden!', formInView && 'max-lg:invisible')
 
   const waUrl = `https://wa.me/${companyInfo.whatsapp}?text=${encodeURIComponent('Hi GEOS, I want to enquire about your fleet.')}`
 
@@ -291,16 +312,17 @@ export function FloatingWidgets() {
       {/* Chat FAB */}
       <button
         onClick={() => setChatOpen(v => !v)}
-        aria-label="Open chat"
+        aria-label={chatOpen ? 'Close chat' : 'Open chat'}
+        className={fabClass}
         style={{
           position: 'fixed',
           bottom: '24px',
-          right: '92px',
+          right: '88px',
           zIndex: 60,
           width: '56px',
           height: '56px',
           borderRadius: '50%',
-          background: 'linear-gradient(135deg, #0a0f1c 0%, #1a2332 100%)',
+          background: 'var(--color-signal)',
           border: '1px solid rgba(255,255,255,0.08)',
           display: 'grid',
           placeItems: 'center',
@@ -321,6 +343,7 @@ export function FloatingWidgets() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp us"
+        className={fabClass}
         style={{
           position: 'fixed',
           bottom: '24px',
@@ -371,12 +394,15 @@ export function FloatingWidgets() {
         .typing-dots { display: inline-flex; gap: 3px; padding: 4px 0; }
         .typing-dots span {
           width: 6px; height: 6px; border-radius: 50%;
-          background: #9ca3af;
+          background: var(--color-ink-muted);
           animation: typing 1.2s infinite ease-in-out;
           display: inline-block;
         }
         .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
         .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+        @media (prefers-reduced-motion: reduce) {
+          .typing-dots span, [aria-label="WhatsApp us"] > span { animation: none !important; }
+        }
         @keyframes typing {
           0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
           40% { opacity: 1; transform: scale(1); }

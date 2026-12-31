@@ -1,309 +1,77 @@
 'use client'
 
 import Link from 'next/link'
-import { Phone, Mail, MapPin, ArrowUpRight } from 'lucide-react'
-import { NAV_LINKS, VEHICLE_CATEGORIES } from '@/lib/constants'
+import { usePathname } from 'next/navigation'
+import { NAV_LINKS, PHONE_HREF } from '@/lib/constants'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { ComplianceBadge } from '@/components/ui/ComplianceBadge'
 import { companyInfo } from '@/data/companyInfo'
 
+function Column({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h3 className="mb-3 text-[18px] uppercase tracking-[0.1em] text-snow">{title}</h3>
+      {children}
+    </div>
+  )
+}
+
 export function Footer() {
-  const year = new Date().getFullYear()
+  const pathname = usePathname()
+  if (pathname.startsWith('/admin')) return null
 
   return (
-    <footer
-      id="contact"
-      style={{
-        background: '#0a0f1c',
-        color: '#fff',
-        paddingTop: '80px',
-        paddingBottom: 0,
-      }}
-    >
-      <div className="container-wide">
-        {/* Top bar: brand + CTA */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            gap: '20px',
-            flexWrap: 'wrap',
-            paddingBottom: '40px',
-            borderBottom: '1px solid rgba(255,255,255,0.06)',
-            marginBottom: '48px',
-          }}
-        >
-          <div>
-            <h3
-              style={{
-                fontFamily: 'var(--font-heading)',
-                color: '#fff',
-                fontSize: '22px',
-                fontWeight: 800,
-                marginBottom: '8px',
-              }}
-            >
+    <footer className="bg-night-deep pb-24 text-[15px] text-haze lg:pb-6 print:hidden">
+      <div className="container-wide grid gap-x-10 gap-y-9 pb-9 pt-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.1fr_1.2fr_1fr]">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <div className="flex items-center gap-3">
+            <BrandMark />
+            <span className="font-heading text-[24px] font-bold leading-none tracking-[0.02em] text-snow">
               GEOS Enterprises
-            </h3>
-            <p
-              style={{
-                color: 'rgba(255,255,255,0.5)',
-                fontSize: '14px',
-                maxWidth: '380px',
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              Specialized vehicle provisioning for Government &amp; Corporate sectors. 100%
-              Commercially Plated Fleet since 1988.
-            </p>
+            </span>
           </div>
-          <Link
-            href="/#call-basis-form"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontFamily: 'var(--font-heading)',
-              fontWeight: 600,
-              fontSize: '13px',
-              background: '#fff',
-              color: '#0a0f1c',
-              padding: '12px 22px',
-              borderRadius: '10px',
-              textDecoration: 'none',
-              transition: 'all 0.3s',
-              flexShrink: 0,
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background = '#f5f3f0' }}
-            onMouseLeave={e => { e.currentTarget.style.background = '#fff' }}
-          >
-            Book a Vehicle
-            <ArrowUpRight size={14} />
-          </Link>
+          <p className="mb-4 mt-3">Vehicle hire, contracts and used vehicle sales in Ahmedabad since 1988.</p>
+          <ComplianceBadge label="100% Taxi Plated" />
         </div>
 
-        {/* 4-column grid */}
-        <div className="footer-columns">
-          {/* Contact */}
-          <div>
-            <h4
-              style={{
-                color: 'rgba(255,255,255,0.4)',
-                fontSize: '11px',
-                fontWeight: 600,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                marginBottom: '18px',
-              }}
-            >
-              Contact
-            </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <a
-                href={`tel:${companyInfo.phone.replace(/\D/g, '')}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '10px',
-                  color: 'rgba(255,255,255,0.55)',
-                  fontSize: '13.5px',
-                  textDecoration: 'none',
-                  transition: 'color 0.2s',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}
-              >
-                <Phone size={13} style={{ flexShrink: 0, marginTop: '3px', opacity: 0.5 }} />
-                {companyInfo.phone}
-              </a>
-              <a
-                href={`mailto:${companyInfo.email}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '10px',
-                  color: 'rgba(255,255,255,0.55)',
-                  fontSize: '13.5px',
-                  textDecoration: 'none',
-                  transition: 'color 0.2s',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}
-              >
-                <Mail size={13} style={{ flexShrink: 0, marginTop: '3px', opacity: 0.5 }} />
-                {companyInfo.email}
-              </a>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '10px',
-                  color: 'rgba(255,255,255,0.55)',
-                  fontSize: '13.5px',
-                }}
-              >
-                <MapPin size={13} style={{ flexShrink: 0, marginTop: '3px', opacity: 0.5 }} />
-                <span style={{ lineHeight: 1.6 }}>{companyInfo.address.full}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4
-              style={{
-                color: 'rgba(255,255,255,0.4)',
-                fontSize: '11px',
-                fontWeight: 600,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                marginBottom: '18px',
-              }}
-            >
-              Quick Links
-            </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {NAV_LINKS.map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    style={{
-                      color: 'rgba(255,255,255,0.55)',
-                      fontSize: '13.5px',
-                      textDecoration: 'none',
-                      transition: 'color 0.2s',
-                    }}
-                    onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-                    onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href="/privacy-policy"
-                  style={{ color: 'rgba(255,255,255,0.55)', fontSize: '13.5px', textDecoration: 'none', transition: 'color 0.2s' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}
-                >
-                  Privacy Policy
-                </Link>
+        <Column title="Site">
+          <ul className="-mt-1.5">
+            {[...NAV_LINKS, { label: 'Privacy policy', href: '/privacy-policy' }].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="inline-flex min-h-9 items-center hover:text-glow">{l.label}</Link>
               </li>
-            </ul>
-          </div>
-
-          {/* Fleet */}
-          <div>
-            <h4
-              style={{
-                color: 'rgba(255,255,255,0.4)',
-                fontSize: '11px',
-                fontWeight: 600,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                marginBottom: '18px',
-              }}
-            >
-              Fleet
-            </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {VEHICLE_CATEGORIES.filter(c => c !== 'All').map((c) => (
-                <li key={c}>
-                  <Link
-                    href={`/marketplace?category=${encodeURIComponent(c)}`}
-                    style={{ color: 'rgba(255,255,255,0.55)', fontSize: '13.5px', textDecoration: 'none', transition: 'color 0.2s' }}
-                    onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-                    onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}
-                  >
-                    {c}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h4
-              style={{
-                color: 'rgba(255,255,255,0.4)',
-                fontSize: '11px',
-                fontWeight: 600,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                marginBottom: '18px',
-              }}
-            >
-              Legal
-            </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {[
-                { label: 'GST', val: companyInfo.gst },
-                { label: 'CIN', val: companyInfo.cin },
-                { label: 'Est.', val: String(companyInfo.establishedYear) },
-              ].map((item) => (
-                <div key={item.label}>
-                  <div
-                    style={{
-                      fontSize: '10px',
-                      fontWeight: 600,
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
-                      color: 'rgba(255,255,255,0.25)',
-                      marginBottom: '3px',
-                    }}
-                  >
-                    {item.label}
-                  </div>
-                  <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '13.5px', margin: 0, lineHeight: 1.6 }}>
-                    {item.val}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom bar */}
-        <div
-          style={{
-            borderTop: '1px solid rgba(255,255,255,0.04)',
-            padding: '22px 0',
-            marginTop: '56px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '16px',
-            flexWrap: 'wrap',
-          }}
-        >
-          <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '12px', margin: 0 }}>
-            &copy; {year} GEOS Enterprises. All rights reserved.
-          </p>
-          <div style={{ display: 'flex', gap: '22px', flexWrap: 'wrap' }}>
-            {['100% Taxi Plated', 'GST Registered', 'All India Permit'].map((b) => (
-              <span key={b} style={{ color: 'rgba(255,255,255,0.25)', fontSize: '10.5px', fontWeight: 500, letterSpacing: '0.06em' }}>
-                {b}
-              </span>
             ))}
-          </div>
-        </div>
-      </div>
+          </ul>
+        </Column>
 
-      <style>{`
-        .footer-columns {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 36px;
-        }
-        @media (min-width: 640px) {
-          .footer-columns { grid-template-columns: 1fr 1fr; }
-        }
-        @media (min-width: 1024px) {
-          .footer-columns { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
-        }
-      `}</style>
+        <Column title="Contact">
+          <a href={PHONE_HREF} className="flex min-h-9 items-center text-glow hover:underline">{companyInfo.phone}</a>
+          <a href={`mailto:${companyInfo.email}`} className="flex min-h-9 items-center break-all text-glow hover:underline">
+            {companyInfo.email}
+          </a>
+          <p className="mt-1.5">Dispatch open 24×7</p>
+        </Column>
+
+        <Column title="Office">
+          <address className="not-italic">{companyInfo.address.full}</address>
+          <Link href="/contact#map" className="mt-1.5 inline-flex min-h-9 items-center text-glow hover:underline">
+            See the map
+          </Link>
+        </Column>
+
+        <Column title="Company">
+          <p>
+            GSTIN {companyInfo.gst}
+            <br />
+            All India Permit
+            <br />
+            Commercial insurance
+          </p>
+        </Column>
+      </div>
+      <div className="container-wide">
+        <p className="border-t border-line-dim pt-4 text-[14px]">© GEOS Enterprises, Ahmedabad</p>
+      </div>
     </footer>
   )
 }

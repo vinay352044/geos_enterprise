@@ -40,20 +40,27 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const { contactNumber, additionalNotes, ...rest } = parsed.data
+  const { contactNumber, additionalNotes, serviceType, vehicleCount, ...rest } = parsed.data
+
+  // Service and count travel in the notes so the lead sheet keeps its columns
+  const request = [
+    serviceType && (serviceType === 'contract' ? 'Vehicles on contract' : 'Vehicle for a trip'),
+    vehicleCount && `Number of vehicles: ${vehicleCount}`,
+    additionalNotes && sanitizeText(additionalNotes),
+  ].filter(Boolean)
 
   const leadId = generateLeadId()
   const lead = {
     leadId,
     contactNumber,
-    additionalNotes: additionalNotes ? sanitizeText(additionalNotes) : undefined,
+    additionalNotes: request.length > 0 ? request.join('. ') : undefined,
     customerName: sanitizeText(rest.customerName),
     pickupLocation: sanitizeText(rest.pickupLocation),
-    dropLocation: sanitizeText(rest.dropLocation),
+    dropLocation: sanitizeText(rest.dropLocation ?? ''),
     tripStartDate: rest.tripStartDate,
-    tripEndDate: rest.tripEndDate,
-    tripStartTime: rest.tripStartTime,
-    tripEndTime: rest.tripEndTime,
+    tripEndDate: rest.tripEndDate ?? '',
+    tripStartTime: rest.tripStartTime ?? '',
+    tripEndTime: rest.tripEndTime ?? '',
     vehicleType: rest.vehicleType,
   }
 

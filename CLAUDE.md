@@ -39,7 +39,7 @@ Government & Corporate Fleet Logistics website for GEOS Enterprises. Specializes
 ## Architecture
 
 ### Pages (`/src/app/`)
-- `/` — homepage (Hero, StatsBar, ClientCarousel, WhyChooseUs, MarketplacePreview, CallBasisForm sections)
+- `/` — homepage (Hero, ClientStrip, FleetLineup, ContractSection, CallBasisForm, MarketplacePreview, CompanyFile, StorySection, Testimonials, FaqSection, CTABanner)
 - `/marketplace` — filterable vehicle listing page; uses Redux `activeMarketplaceFilter` for filter state
 - `/marketplace/[slug]` — individual listing detail page
 - `/about` — company story page
@@ -66,21 +66,21 @@ Protects `/admin/*` and `/api/admin/*` (excluding `/api/admin/auth`) via HMAC-si
 - **Shared constants + utils**: `src/lib/constants.ts` exports `COMPANY`, `NAV_LINKS`, `VEHICLE_CATEGORIES`, `SEO_DEFAULTS`, `RATE_LIMITS`, `getWhatsAppInquiryUrl()`
 
 ### Component Organization
-- `src/components/layout/` — Navbar, Footer, UtilityBar, MobileMenu, FloatingWidgets, MainWrapper
-- `src/components/home/` — HeroSection, StatsBar, ClientCarousel, WhyChooseUs, CallBasisForm, MarketplacePreview, Testimonials, CTABanner
+- `src/components/layout/` — Navbar (includes the mobile menu), Footer, UtilityBar, PageHeader, FloatingWidgets, MainWrapper
+- `src/components/home/` — HeroSection, NightRoad (animated road), ClientStrip, FleetLineup, ContractSection, CallBasisForm (request slip), MarketplacePreview, CompanyFile, StorySection, StoryTimeline, ClientRegister (about page), Testimonials, FaqSection, CTABanner
 - `src/components/fleet/` — VehicleCard, VehicleSpecs
 - `src/components/marketplace/` — ListingCard (shared card used on homepage preview and marketplace page), FilterBar
-- `src/components/ui/` — SectionHeading, ComplianceBadge, HolographicCard, InfiniteMovingCards, AnimatedShaderBackground
+- `src/components/ui/` — SectionHeading, ComplianceBadge, NumberPlate, RequestLink (link to the slip with a prefilled choice), Marquee, Reveal, BrandMark, HolographicCard, InfiniteMovingCards, AnimatedShaderBackground
 
 ## Brand Design Tokens
-- Primary Navy: `#0D2B5E`
-- Slate Grey: `#334155`
-- Accent Blue: `#1E40AF`
-- Background Light: `#F1F5F9`
-- Success Green: `#166534`
-- Error Red: `#991B1B`
-- Heading: Montserrat | Body: Roboto (Google Fonts)
-- 8px spacing system
+"Night drive" system from the client template. Tokens live in `@theme` in `src/app/globals.css`; use the Tailwind names, not hex.
+- Night surfaces: `night` `#0B1730`, alternate `night-2` `#0F1D3D`, strips `night-strip`, footer `night-deep`; cards `panel` with `line` borders
+- Text on night: `snow`, `mist`, `haze`
+- Plate yellow: `plate` `#F6C21C` (main action), `glow` `#FFD24A` (eyebrows, prices, links)
+- Sign blue: `signal` `#143F90` (hero signs, selected tiles, buttons on paper)
+- Paper surfaces: `paper` `#F4F6FA` with `ink` text, only for the request slip, company file, registers and forms; `stamp` red `#B81D33` for stamps and errors
+- Heading: Barlow Condensed | Body: Barlow | Paper headings and stamps: Courier Prime
+- No stock photos. Vehicles without a photo use `VehicleProfile` / `NightBay` drawings
 
 ## Environment Variables
 Required in `.env.local`:

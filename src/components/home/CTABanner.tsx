@@ -1,143 +1,22 @@
-'use client'
-
-import Link from 'next/link'
-import { ArrowUpRight, Phone } from 'lucide-react'
-import { companyInfo } from '@/data/companyInfo'
+import { AnimatedText } from '@/components/ui/AnimatedText'
+import { RequestLink } from '@/components/ui/RequestLink'
+import { PHONE_HREF } from '@/lib/constants'
 
 export function CTABanner() {
   return (
-    <section style={{ background: '#f5f3f0', padding: '80px 0' }}>
-      <div className="container-wide">
-        <div
-          style={{
-            background: 'linear-gradient(135deg, #0a0f1c 0%, #1a2332 100%)',
-            borderRadius: '24px',
-            padding: 'clamp(36px, 5vw, 56px)',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '32px',
-            alignItems: 'center',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          {/* Amber glow */}
-          <div
-            aria-hidden
-            style={{
-              position: 'absolute',
-              bottom: '-100px',
-              right: '-100px',
-              width: '300px',
-              height: '300px',
-              background: 'radial-gradient(circle, rgba(200,149,108,0.25) 0%, transparent 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-
-          <div style={{ position: 'relative', zIndex: 2 }}>
-            <span
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 600,
-                fontSize: '11px',
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                color: '#c8956c',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '10px',
-                marginBottom: '18px',
-              }}
-            >
-              Let&apos;s talk
-              <span style={{ display: 'block', width: '28px', height: '1.5px', background: 'currentColor', opacity: 0.5, borderRadius: '1px' }} />
-            </span>
-            <h2
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 800,
-                fontSize: 'clamp(28px, 3.2vw, 42px)',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.1,
-                color: '#fff',
-                marginBottom: '16px',
-              }}
-            >
-              Need a fleet that&apos;s{' '}
-              <span style={{ color: '#c8956c' }}>audit-ready</span> from day one?
-            </h2>
-            <p
-              style={{
-                color: 'rgba(255,255,255,0.7)',
-                fontSize: '15px',
-                lineHeight: 1.7,
-                maxWidth: '480px',
-                margin: 0,
-              }}
-            >
-              Whether you need one executive sedan for a week or 40 vehicles deployed across three
-              states — our team responds within 2 hours. No bots, real fleet specialists.
-            </p>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              position: 'relative',
-              zIndex: 2,
-            }}
-          >
-            <Link
-              href="/#call-basis-form"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 600,
-                fontSize: '14px',
-                background: '#c8956c',
-                color: '#fff',
-                padding: '16px 24px',
-                borderRadius: '10px',
-                textDecoration: 'none',
-                transition: 'background 0.3s',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.background = '#a87650')}
-              onMouseLeave={e => (e.currentTarget.style.background = '#c8956c')}
-            >
-              Book Now
-              <ArrowUpRight size={14} />
-            </Link>
-            <a
-              href={`tel:${companyInfo.phone.replace(/\D/g, '')}`}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 600,
-                fontSize: '14px',
-                background: 'rgba(255,255,255,0.08)',
-                color: '#fff',
-                border: '1px solid rgba(255,255,255,0.18)',
-                padding: '16px 24px',
-                borderRadius: '10px',
-                textDecoration: 'none',
-                transition: 'background 0.3s',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.14)')}
-              onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.08)')}
-            >
-              <Phone size={14} />
-              {companyInfo.phone}
-            </a>
-          </div>
+    <section className="border-t border-line bg-night-deep">
+      <div className="container-wide flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-[clamp(40px,5vw,64px)]">
+        <div className="min-w-0 flex-[1_1_420px]">
+          <h2 className="text-[clamp(34px,4.4vw,60px)]">
+            <AnimatedText text="Need a vehicle?" />
+          </h2>
+          <p className="mt-3.5 max-w-[600px] text-[18px] text-mist">
+            Send the pick-up and date. We call within 2 hours with a price, and you pay nothing to ask.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <RequestLink className="btn btn-plate min-h-[54px] px-[26px]">Request a vehicle</RequestLink>
+          <a href={PHONE_HREF} className="btn btn-line min-h-[54px]">Call dispatch, 24×7</a>
         </div>
       </div>
     </section>

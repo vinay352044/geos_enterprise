@@ -1,12 +1,15 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X, Search } from 'lucide-react'
+import { Menu, Phone, X } from 'lucide-react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { NAV_LINKS } from '@/lib/constants'
+import { BrandMark } from '@/components/ui/BrandMark'
+import { RequestLink } from '@/components/ui/RequestLink'
+import { NAV_LINKS, PHONE_HREF } from '@/lib/constants'
+import { companyInfo } from '@/data/companyInfo'
+import { cn } from '@/lib/utils'
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
@@ -14,119 +17,56 @@ export function Navbar() {
   const pathname = usePathname()
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
+    const onScroll = () => setScrolled(window.scrollY > 40)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => setMobileOpen(false))
-    return () => cancelAnimationFrame(id)
-  }, [pathname])
+    if (!mobileOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false)
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [mobileOpen])
 
   if (pathname.startsWith('/admin')) return null
+
+  const close = () => setMobileOpen(false)
 
   return (
     <>
       <header
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 50,
-          background: scrolled ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.88)',
-          backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(0,0,0,0.04)',
-          boxShadow: scrolled ? '0 2px 12px rgba(10,15,28,0.06)' : 'none',
-          transition: 'all 0.3s ease',
-        }}
+        className={cn(
+          'sticky top-0 z-50 border-b bg-night transition-[border-color,box-shadow] duration-300 print:hidden',
+          scrolled ? 'border-line shadow-[0_12px_28px_rgb(2_6_16/0.45)]' : 'border-transparent',
+        )}
       >
-        <div
-          className="container-wide"
-          style={{
-            height: '76px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '20px',
-          }}
-        >
-          {/* Logo */}
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '12px',
-                overflow: 'hidden',
-                flexShrink: 0,
-                boxShadow: '0 2px 8px -2px rgba(10,15,28,0.18)',
-                border: '1px solid rgba(0,0,0,0.06)',
-                position: 'relative',
-              }}
-            >
-              <Image
-                src="/images/geos-logo-new.jpg"
-                alt="GEOS Enterprises"
-                fill
-                sizes="48px"
-                className="object-cover"
-                priority
-              />
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
-              <span
-                style={{
-                  fontFamily: 'var(--font-heading)',
-                  fontWeight: 800,
-                  fontSize: '17px',
-                  color: '#0a0f1c',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                GEOS
-              </span>
-              <span
-                style={{
-                  fontSize: '9.5px',
-                  fontWeight: 600,
-                  letterSpacing: '0.18em',
-                  textTransform: 'uppercase',
-                  color: '#6b7280',
-                  marginTop: '4px',
-                }}
-              >
-                Enterprises
-              </span>
-            </div>
+        <div className="container-wide flex h-[72px] items-center gap-6">
+          <Link href="/" aria-label="GEOS Enterprises, home" className="mr-auto flex items-center gap-3">
+            <BrandMark />
+            <span aria-hidden className="flex flex-col font-heading text-[26px] font-bold leading-none tracking-[0.02em]">
+              GEOS
+              <span className="mt-[3px] text-[13px] font-medium uppercase tracking-[0.2em] text-haze">Enterprises</span>
+            </span>
           </Link>
 
-          {/* Desktop nav links */}
-          <nav
-            className="hidden-mobile"
-            style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
-            aria-label="Main"
-          >
+          <nav className="hidden gap-[26px] xl:flex" aria-label="Main">
             {NAV_LINKS.map((l) => {
-              const isActive = pathname === l.href
+              const active = !l.href.includes('#') && pathname.startsWith(l.href)
               return (
                 <Link
                   key={l.href}
                   href={l.href}
-                  style={{
-                    fontSize: '13px',
-                    fontWeight: 500,
-                    color: isActive ? '#0a0f1c' : '#6b7280',
-                    padding: '8px 14px',
-                    borderRadius: '8px',
-                    background: isActive ? '#f5f3f0' : 'transparent',
-                    textDecoration: 'none',
-                    transition: 'all 0.2s',
-                  }}
-                  onMouseEnter={e => { if (!isActive) e.currentTarget.style.color = '#0a0f1c' }}
-                  onMouseLeave={e => { if (!isActive) e.currentTarget.style.color = '#6b7280' }}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex min-h-11 items-center whitespace-nowrap text-[16px] font-medium transition-colors hover:text-glow',
+                    active ? 'text-glow' : 'text-[#dfe6f3]',
+                  )}
                 >
                   {l.label}
                 </Link>
@@ -134,96 +74,19 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right side */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            {/* Search — hidden on mobile */}
-            <div
-              className="hidden-mobile"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: '#f5f3f0',
-                border: '1px solid transparent',
-                borderRadius: '999px',
-                padding: '8px 16px',
-                fontSize: '12.5px',
-                color: '#6b7280',
-                minWidth: '170px',
-                cursor: 'text',
-              }}
-            >
-              <Search size={13} />
-              <span style={{ fontFamily: 'var(--font-body)' }}>Search fleet…</span>
-            </div>
-
-            <a
-              href="https://portal.geosenterprises.in/login"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden-mobile"
-              style={{
-                fontSize: '13px',
-                fontWeight: 500,
-                color: '#6b7280',
-                padding: '8px 14px',
-                textDecoration: 'none',
-                transition: 'color 0.2s',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.color = '#0a0f1c')}
-              onMouseLeave={e => (e.currentTarget.style.color = '#6b7280')}
-            >
-              Login
-            </a>
-
-            <Link
-              href="/#call-basis-form"
-              className="hidden-mobile"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 600,
-                fontSize: '12.5px',
-                background: '#0a0f1c',
-                color: '#fff',
-                padding: '10px 20px',
-                borderRadius: '10px',
-                textDecoration: 'none',
-                transition: 'all 0.3s',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.background = '#1a2332'; e.currentTarget.style.transform = 'translateY(-1px)' }}
-              onMouseLeave={e => { e.currentTarget.style.background = '#0a0f1c'; e.currentTarget.style.transform = 'none' }}
-            >
-              Book Now
-            </Link>
-
-            {/* Mobile hamburger */}
-            <button
-              style={{
-                display: 'none',
-                width: '40px',
-                height: '40px',
-                borderRadius: '10px',
-                background: 'none',
-                border: 'none',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#0a0f1c',
-                cursor: 'pointer',
-              }}
-              className="show-mobile"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-            >
-              <Menu size={20} strokeWidth={1.5} />
-            </button>
-          </div>
+          <RequestLink className="btn btn-plate max-sm:hidden">Request a vehicle</RequestLink>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+            className="-mr-2 grid h-12 w-12 place-items-center rounded-md xl:hidden"
+          >
+            <Menu size={26} aria-hidden />
+          </button>
         </div>
       </header>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -232,99 +95,51 @@ export function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)', zIndex: 60 }}
-              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 z-[80] bg-night-deep/75"
+              onClick={close}
             />
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              style={{
-                position: 'fixed',
-                top: 0,
-                right: 0,
-                bottom: 0,
-                width: '300px',
-                background: '#fff',
-                zIndex: 70,
-                boxShadow: '0 0 60px rgba(0,0,0,0.2)',
-              }}
+              transition={{ duration: 0.28, ease: 'easeOut' }}
+              className="fixed inset-y-0 right-0 z-[90] flex w-[min(340px,90vw)] flex-col overflow-y-auto border-l border-line bg-night-2 p-5"
             >
-              <div style={{ padding: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '40px' }}>
-                  <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: '15px', color: '#0a0f1c' }}>Menu</span>
-                  <button
-                    onClick={() => setMobileOpen(false)}
-                    style={{ width: '36px', height: '36px', borderRadius: '10px', border: 'none', background: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                    aria-label="Close menu"
-                  >
-                    <X size={18} strokeWidth={1.5} />
-                  </button>
-                </div>
-
-                <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  {NAV_LINKS.map((l) => {
-                    const isActive = pathname === l.href
-                    return (
-                      <Link
-                        key={l.href}
-                        href={l.href}
-                        onClick={() => setMobileOpen(false)}
-                        style={{
-                          padding: '12px 16px',
-                          fontSize: '15px',
-                          fontWeight: isActive ? 600 : 400,
-                          color: isActive ? '#0a0f1c' : '#6b7280',
-                          background: isActive ? '#f5f3f0' : 'transparent',
-                          borderRadius: '10px',
-                          textDecoration: 'none',
-                        }}
-                      >
-                        {l.label}
-                      </Link>
-                    )
-                  })}
-                </nav>
-
-                <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid #e5e2dd' }}>
+              <button
+                type="button"
+                autoFocus
+                onClick={close}
+                aria-label="Close menu"
+                className="grid h-12 w-12 flex-shrink-0 place-items-center self-end rounded-md"
+              >
+                <X size={26} aria-hidden />
+              </button>
+              <nav className="mb-8 mt-2 flex flex-col" aria-label="Mobile">
+                {[...NAV_LINKS, { label: 'Contact', href: '/contact' }].map((l) => (
                   <Link
-                    href="/#call-basis-form"
-                    onClick={() => setMobileOpen(false)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      width: '100%',
-                      fontFamily: 'var(--font-heading)',
-                      fontWeight: 600,
-                      fontSize: '14px',
-                      color: '#fff',
-                      background: '#0a0f1c',
-                      padding: '14px 24px',
-                      borderRadius: '10px',
-                      textDecoration: 'none',
-                    }}
+                    key={l.href}
+                    href={l.href}
+                    onClick={close}
+                    className="border-b border-line py-3 font-heading text-[26px] font-semibold leading-tight hover:text-glow"
                   >
-                    Book a Vehicle
+                    {l.label}
                   </Link>
-                </div>
+                ))}
+              </nav>
+              <div className="mt-auto flex flex-col gap-3">
+                <RequestLink onClick={close} className="btn btn-plate">Request a vehicle</RequestLink>
+                <a href={PHONE_HREF} className="btn btn-line">
+                  <Phone size={17} aria-hidden />
+                  {companyInfo.phone}
+                </a>
               </div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
-
-      <style>{`
-        @media (min-width: 1024px) {
-          .hidden-mobile { display: flex !important; }
-          .show-mobile { display: none !important; }
-        }
-        @media (max-width: 1023px) {
-          .hidden-mobile { display: none !important; }
-          .show-mobile { display: flex !important; }
-        }
-      `}</style>
     </>
   )
 }
