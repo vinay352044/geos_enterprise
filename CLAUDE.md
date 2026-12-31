@@ -39,7 +39,7 @@ Government & Corporate Fleet Logistics website for GEOS Enterprises. Specializes
 ## Architecture
 
 ### Pages (`/src/app/`)
-- `/` — homepage (Hero, ClientStrip, FleetLineup, ContractSection, CallBasisForm, MarketplacePreview, CompanyFile, StorySection, Testimonials, FaqSection, CTABanner)
+- `/` — homepage (Hero, ClientStrip, ReadySection, WhyGeosSection, ContractSection, CompanyFile, StorySection, FleetLineup, YardGallery, CallBasisForm, Testimonials, FaqSection, MarketplacePreview, CTABanner)
 - `/marketplace` — filterable vehicle listing page; uses Redux `activeMarketplaceFilter` for filter state
 - `/marketplace/[slug]` — individual listing detail page
 - `/about` — company story page
@@ -61,7 +61,7 @@ Government & Corporate Fleet Logistics website for GEOS Enterprises. Specializes
 Protects `/admin/*` and `/api/admin/*` (excluding `/api/admin/auth`) via HMAC-signed base64 session tokens verified with Web Crypto API. Unauthenticated requests redirect to `/admin/login` or return 401.
 
 ### Data Layer
-- **Static data**: `src/data/vehicles.ts`, `src/data/marketplace.ts` (seed), `src/data/clients.ts`, `src/data/companyInfo.ts`
+- **Static data**: `src/data/vehicles.ts`, `src/data/clients.ts`, `src/data/companyInfo.ts`
 - **Runtime persistence**: `data/marketplace-db.json` (flat JSON file, gitignored, seeded on first read by `src/lib/marketplaceDb.ts`)
 - **Shared constants + utils**: `src/lib/constants.ts` exports `COMPANY`, `NAV_LINKS`, `VEHICLE_CATEGORIES`, `SEO_DEFAULTS`, `RATE_LIMITS`, `getWhatsAppInquiryUrl()`
 
@@ -111,8 +111,6 @@ CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 
-# Site
-NEXT_PUBLIC_SITE_URL=https://geosenterprises.com
 ```
 
 ## Critical Business Rules

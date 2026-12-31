@@ -80,12 +80,21 @@ export function getAllListings(): MarketplaceListing[] {
   return JSON.parse(fs.readFileSync(DB_PATH, 'utf-8'))
 }
 
+// Taken down at the client's request. They stay in the database and the admin panel;
+// anything added in the admin panel from now on is public straight away.
+const HIDDEN_IDS = ['m001', 'm002', 'm003', 'm1773912901015']
+
+/** Listings visitors may see. */
+export function getPublicListings(): MarketplaceListing[] {
+  return getAllListings().filter((l) => !HIDDEN_IDS.includes(l.id))
+}
+
 export function getListingById(id: string): MarketplaceListing | undefined {
   return getAllListings().find(l => l.id === id)
 }
 
 export function getListingBySlug(slug: string): MarketplaceListing | undefined {
-  return getAllListings().find(l => l.slug === slug)
+  return getPublicListings().find(l => l.slug === slug)
 }
 
 export function createListing(data: Omit<MarketplaceListing, 'id' | 'slug'>): MarketplaceListing {

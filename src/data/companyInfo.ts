@@ -15,8 +15,7 @@ export const companyInfo = {
   },
   gst: '24AASFG7969G1ZQ',
   establishedYear: 1988,
-  founder: 'George Varghese',
-  fleetSize: 500,
+  founder: 'P. C. Varghese',
   yearsOfService: 35,
   corporateClients: 25,
   social: {

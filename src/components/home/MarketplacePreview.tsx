@@ -22,18 +22,20 @@ export function MarketplacePreview() {
       .finally(() => setLoading(false))
   }, [])
 
+  const empty = !loading && listings.length === 0
+
   return (
     <section id="buy" className="section-py">
       <div className="container-wide">
         <SectionHeading
           title="Used vehicles for sale"
           subtitle="Retired from our own fleet, so we can show you the service records."
-          action={<Link href="/marketplace" className="btn btn-line">See all vehicles for sale</Link>}
+          action={!empty && <Link href="/marketplace" className="btn btn-line">See all vehicles for sale</Link>}
         />
-        {!loading && listings.length === 0 ? (
+        {empty ? (
           <p className="panel mt-8 p-6 text-mist">
-            Nothing is listed here right now.{' '}
-            <a href={PHONE_HREF} className="font-semibold text-glow hover:underline">Call dispatch</a> to ask what is coming up for sale.
+            New vehicles coming soon.{' '}
+            <a href={PHONE_HREF} className="font-semibold text-glow hover:underline">Call us</a> to ask what is available.
           </p>
         ) : (
           <div className="mt-8 grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4">

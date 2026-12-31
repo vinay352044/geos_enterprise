@@ -8,15 +8,15 @@ export function CTABanner() {
       <div className="container-wide flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-[clamp(40px,5vw,64px)]">
         <div className="min-w-0 flex-[1_1_420px]">
           <h2 className="text-[clamp(34px,4.4vw,60px)]">
-            <AnimatedText text="Need a vehicle?" />
+            <AnimatedText text="Tell us what your company needs" />
           </h2>
           <p className="mt-3.5 max-w-[600px] text-[18px] text-mist">
-            Send the pick-up and date. We call within 2 hours with a price, and you pay nothing to ask.
+            Send us the site, the number of vehicles and your start date. We call you back within 2 hours, Monday to Sunday.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <RequestLink className="btn btn-plate min-h-[54px] px-[26px]">Request a vehicle</RequestLink>
-          <a href={PHONE_HREF} className="btn btn-line min-h-[54px]">Call dispatch, 24×7</a>
+          <RequestLink serviceType="contract" className="btn btn-plate min-h-[54px] px-[26px]">Get a contract quote</RequestLink>
+          <a href={PHONE_HREF} className="btn btn-line min-h-[54px]">Call us</a>
         </div>
       </div>
     </section>

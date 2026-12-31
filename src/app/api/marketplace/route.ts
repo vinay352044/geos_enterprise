@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
-import { getAllListings } from '@/lib/marketplaceDb'
+import { getPublicListings } from '@/lib/marketplaceDb'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const listings = getAllListings()
+  const listings = getPublicListings()
   return NextResponse.json({ success: true, data: listings })
 }

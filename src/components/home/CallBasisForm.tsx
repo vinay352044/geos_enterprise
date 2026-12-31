@@ -34,11 +34,26 @@ const SERVICES = [
   { value: 'contract', label: 'Vehicles on contract' },
 ] as const
 
-const STEPS = [
-  { title: 'Send the form', text: 'Pick-up, date, vehicle and your mobile number.' },
-  { title: 'We call you', text: 'Within 2 hours, with the price for your dates and route.' },
-  { title: 'Your vehicle arrives', text: 'With its driver, on a yellow commercial plate.' },
-]
+const INTRO = {
+  trip: {
+    title: 'Book a vehicle for a trip',
+    subtitle: 'Takes about a minute. You get a price on the call, and sending the request costs nothing.',
+    steps: [
+      { title: 'Send the form', text: 'Pick-up, date, vehicle and your mobile number.' },
+      { title: 'We call you', text: 'Within 2 hours, with the price for your dates and route.' },
+      { title: 'Your vehicle arrives', text: 'With its driver, on a yellow commercial plate.' },
+    ],
+  },
+  contract: {
+    title: 'Get a contract quote',
+    subtitle: 'Takes about a minute, and sending the request costs nothing.',
+    steps: [
+      { title: 'Send the form', text: 'Site, number of vehicles, start date and your mobile number.' },
+      { title: 'We call you', text: 'Within 2 hours, to go through the job.' },
+      { title: 'Agree the terms', text: 'Vehicles, duration and price, with drivers or without.' },
+    ],
+  },
+}
 
 /* A radio that looks like a tile: the input covers it, the span shows its state */
 const tile =
@@ -93,6 +108,8 @@ export function CallBasisForm() {
   } = useForm<LeadFormData>({ resolver: zodResolver(leadFormSchema), defaultValues: DEFAULTS })
 
   const startDate = useWatch({ control, name: 'tripStartDate' })
+  const serviceType = useWatch({ control, name: 'serviceType' }) ?? 'trip'
+  const intro = INTRO[serviceType]
 
   // Carry over what was picked elsewhere on the page
   useEffect(() => {
@@ -148,12 +165,9 @@ export function CallBasisForm() {
     <section id="trip" className="section-py bg-night-2">
       <div className="container-wide grid items-start gap-x-14 gap-y-9 lg:grid-cols-[1fr_1.35fr]">
         <div className="lg:sticky lg:top-28">
-          <SectionHeading
-            title="Book a vehicle for a trip"
-            subtitle="Takes about a minute. You get a price on the call, and sending the request costs nothing."
-          />
+          <SectionHeading key={serviceType} title={intro.title} subtitle={intro.subtitle} />
           <ol className="mt-6 flex flex-col gap-4">
-            {STEPS.map((s, i) => (
+            {intro.steps.map((s, i) => (
               <li key={s.title} className="flex items-start gap-3.5">
                 <span
                   aria-hidden

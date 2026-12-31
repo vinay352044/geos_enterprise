@@ -8,7 +8,7 @@ const DOORS = [
   {
     href: '/#contract',
     title: 'Vehicles on contract',
-    text: 'Staff pick-up, officer cars, ambulances and pink vans, on daily, weekly or monthly contracts.',
+    text: 'Staff transport, officer cars, government fleets and fleet maintenance.',
     action: 'See the contract fleet',
   },
   {
@@ -20,16 +20,16 @@ const DOORS = [
   {
     href: '/#buy',
     title: 'Buy a used vehicle',
-    text: 'See year, kilometres and price. You buy from the owner, with no dealer.',
+    text: 'Retired from our own fleet. You buy from the owner, with no dealer.',
     action: 'See vehicles for sale',
   },
 ]
 
 const FIGURES = [
   { figure: '1988', label: 'Running in Ahmedabad since' },
-  { figure: '500+', label: 'Taxi plated vehicles' },
-  { figure: '2 hr', label: 'Call back on requests' },
-  { figure: '24×7', label: 'Dispatch' },
+  { figure: '3', label: 'Generations of one family' },
+  { figure: '400+', label: 'Boleros on 112 duty' },
+  { figure: '24×7', label: 'Phone on, Monday to Sunday' },
 ]
 
 export function HeroSection() {
@@ -52,18 +52,18 @@ export function HeroSection() {
       <div className="container-wide grid items-end gap-x-16 gap-y-12 py-[clamp(56px,8vw,112px)] lg:grid-cols-[1.35fr_1fr]">
         <div>
           <h1>
-            <AnimatedText text="Cars and buses with drivers, in Ahmedabad" accent="since 1988" />
+            <AnimatedText text="Fleet contracts you can depend on," accent="since 1988" />
           </h1>
           <p className="rise mt-6 max-w-[560px] text-[clamp(17px,1.4vw,19px)] text-mist [--rise-delay:0.12s]">
-            Staff pick-up, a site visit or a government contract: the vehicle comes with a driver, commercial plate,
-            permit and insurance. Tell us the date and route, and we call with a price within 2 hours. Asking costs
-            nothing.
+            GEOS Enterprises is a family-run fleet company from Ahmedabad, now in its third generation. We look after
+            400+ Boleros for the 112 emergency service across Gujarat, and supply vehicles to energy companies,
+            industry and government.
           </p>
           <div className="rise mt-9 flex flex-wrap gap-3 [--rise-delay:0.18s]">
-            <RequestLink className="btn btn-plate min-h-[52px] px-7">Request a vehicle</RequestLink>
+            <RequestLink serviceType="contract" className="btn btn-plate min-h-[52px] px-7">Get a contract quote</RequestLink>
             <a href={PHONE_HREF} className="btn btn-line min-h-[52px] text-mist">
               <Phone size={18} aria-hidden />
-              Call dispatch
+              Call us
             </a>
           </div>
         </div>
@@ -94,7 +94,7 @@ export function HeroSection() {
       <div className="border-t border-line bg-night-deep">
         <dl className="container-wide grid grid-cols-2 gap-x-8 gap-y-7 py-8 lg:grid-cols-4">
           {FIGURES.map((f) => (
-            <div key={f.label} className="reveal flex flex-col-reverse">
+            <div key={f.label} className="reveal flex flex-col-reverse justify-end">
               <dt className="mt-1 text-[14px] text-haze">{f.label}</dt>
               <dd className="font-heading text-[clamp(32px,3.6vw,48px)] font-semibold leading-none tracking-[-0.02em]">
                 {f.figure}

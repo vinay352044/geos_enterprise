@@ -17,7 +17,7 @@ function getBotReply(text: string): string {
   if (t.includes('book') || t.includes('rent'))
     return 'Send the request slip on the homepage, or WhatsApp us at +91-92274-76900.'
   if (t.includes('available') || t.includes('fleet'))
-    return 'We operate Sedans, SUVs, Luxury SUVs, Tempo Travellers, Minibuses and Buses — 500+ vehicles, all on commercial plates.'
+    return 'We operate Sedans, SUVs, Luxury SUVs, Tempo Travellers, Minibuses and Buses, and look after 400+ Boleros for the 112 service across Gujarat.'
   if (t.includes('hello') || t.includes('hi') || t.includes('hey'))
     return 'Hello. Do you need a vehicle for a trip, a contract, or a used one to buy?'
   return 'This chat does not reach our team. Send the request slip on the homepage, or call +91-92274-76900 at any hour.'

@@ -14,10 +14,11 @@ const CONTENTS = [
 const PARTICULARS = [
   ['Name of firm', companyInfo.name],
   ['Established', `${companyInfo.establishedYear}, Ahmedabad`],
-  ['Founder and chairman', 'George Varghese'],
+  ['Founder', companyInfo.founder],
+  ['Led by', 'George Varghese, Managing Partner, and Anish George, Partner'],
   ['Office', companyInfo.address.full],
   ['GSTIN', companyInfo.gst],
-  ['Fleet', '500+ vehicles, all on commercial plates'],
+  ['Fleet', '400+ Boleros on 112 duty, plus cars, SUVs and vans on other contracts'],
   ['Permits and cover', 'All India Permit, commercial insurance'],
   ['Dispatch', 'Staffed day and night'],
   ['Tender contact', `${companyInfo.phone}, ${companyInfo.email}`],
