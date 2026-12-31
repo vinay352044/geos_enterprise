@@ -132,7 +132,7 @@ export const vehicles: Vehicle[] = [
     acAvailable: true,
     taxiPlated: true,
     insuranceValid: true,
-    permitType: 'All India Contract Carriage Permit',
+    permitType: 'All India Tourist Permit',
     description:
       '12-seater tempo traveller for corporate group travel, site visits, and PSU employee transportation.',
     features: ['Push Back Seats', 'Roof AC', 'Curtains', 'Music System', 'GPS Tracking', 'First Aid'],
@@ -159,7 +159,7 @@ export const vehicles: Vehicle[] = [
     acAvailable: true,
     taxiPlated: true,
     insuranceValid: true,
-    permitType: 'All India Contract Carriage Permit',
+    permitType: 'All India Tourist Permit',
     description:
       '20-seater minibus ideal for corporate campuses, industrial sites, and bulk employee transport contracts.',
     features: ['Roof AC', 'Individual Overhead Luggage Racks', 'Emergency Exits', 'GPS Tracking'],
@@ -186,7 +186,7 @@ export const vehicles: Vehicle[] = [
     acAvailable: true,
     taxiPlated: true,
     insuranceValid: true,
-    permitType: 'All India Contract Carriage Permit',
+    permitType: 'All India Tourist Permit',
     description:
       'Full-size AC coach for large-scale corporate and government employee transportation across India.',
     features: [
@@ -201,7 +201,7 @@ export const vehicles: Vehicle[] = [
     specifications: {
       Engine: '5.9L Diesel BS6',
       Seating: '40 + Driver',
-      Permit: 'All India Contract Carriage',
+      Permit: 'All India Tourist Permit',
       'Fuel Efficiency': '5 kmpl',
     },
     availableFor: [

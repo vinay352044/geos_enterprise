@@ -1,8 +1,11 @@
 export const NAV_LINKS = [
-  { label: 'Home', href: '/' },
-  { label: 'Marketplace', href: '/marketplace' },
-  { label: 'Our Story', href: '/about' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'On contract', href: '/#contract' },
+  { label: 'For a trip', href: '/#trip' },
+  { label: 'Buy used', href: '/marketplace' },
+  { label: 'Our fleet', href: '/#fleet' },
+  { label: 'Company file', href: '/#file' },
+  { label: 'Our story', href: '/about' },
+  { label: 'Questions', href: '/#faq' },
 ] as const
 
 export const VEHICLE_CATEGORIES = [
@@ -18,7 +21,7 @@ export const VEHICLE_CATEGORIES = [
 export const SEO_DEFAULTS = {
   title: 'Car Rental, Contract Hire & Used Vehicles | GEOS Ahmedabad',
   description:
-    'Need a car on rent, long-term contract vehicle for your business, or a reliable used car in Ahmedabad? GEOS Enterprises serves contractors, corporates & individuals with flexible, affordable vehicle solutions across Gujarat.',
+    'GEOS Enterprises in Ahmedabad hires out cars, Travellers and buses for trips and contracts, and sells used vehicles from its own fleet.',
   keywords:
     'car rental Ahmedabad, car on rent Ahmedabad, used cars Ahmedabad, used vehicles Ahmedabad, contract hire Ahmedabad, long term car rental Ahmedabad, vehicle rental Gujarat, commercial vehicle rental Ahmedabad, taxi plated vehicles Gujarat, corporate fleet Ahmedabad, government fleet contractor Gujarat, ONGC vehicle contractor, BPCL fleet services, PSU vehicle provider India, GEOS Enterprises Ahmedabad',
   ogImage: '/images/og-image.jpg',
@@ -32,6 +35,10 @@ export const COMPANY = {
   whatsapp: '919227476900',
   address: '507 Aagam Avenue, Near Adani Gas Station, Motera Cross Road, Sabarmati, Ahmedabad - 380005',
 } as const
+
+export const PHONE_HREF = `tel:+${COMPANY.phone.replace(/\D/g, '')}`
+
+export const PORTAL_URL = 'https://portal.geosenterprises.in/login'
 
 export const WHATSAPP_BASE = `https://wa.me/${COMPANY.whatsapp}?text=`
 

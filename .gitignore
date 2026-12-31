@@ -46,3 +46,10 @@ yarn-error.log*
 next-env.d.ts
 
 .env.*
+# local AI tooling / skills (not shared)
+/.claude/
+/.agents/
+/docs/
+/.superpowers/
+skills-lock.json
+CLAUDE.local.md

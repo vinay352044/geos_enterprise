@@ -14,30 +14,18 @@ You are a senior frontend engineer and visual designer implementing production-q
 
 ## Brand tokens (never deviate)
 
-| Token | Value |
-|---|---|
-| Primary Navy | `#0D2B5E` |
-| Slate Grey | `#334155` |
-| Accent Blue | `#1E40AF` |
-| Background Light | `#F1F5F9` |
-| Success Green | `#166534` |
-| Error Red | `#991B1B` |
-| Heading font | Montserrat (bold/semibold) |
-| Body font | Roboto (regular/medium) |
-| Base spacing unit | 8px |
-
-In Tailwind: map Primary Navy → `[#0D2B5E]`, Accent Blue → `[#1E40AF]`, etc. when not using MUI theme.
+See "Brand Design Tokens" in `CLAUDE.md`. Source of truth: `@theme` in `src/app/globals.css`. Use the Tailwind token names (`bg-night`, `text-glow`, `bg-paper`), never raw hex.
 
 ## Visual design rules
 
 1. **Taxi Plated badge**: Every vehicle and fleet-related component must display the Taxi Plated trust badge using `<ComplianceBadge />` from `src/components/ui/ComplianceBadge.tsx`.
 2. **Section headings**: Use `<SectionHeading />` from `src/components/ui/SectionHeading.tsx` — never custom h2s without it.
-3. **Cards**: Prefer subtle shadow (`shadow-md`) on white backgrounds with `rounded-2xl`. On navy/dark backgrounds use `bg-white/10 backdrop-blur border border-white/20` glass effect.
-4. **Buttons**: Primary CTA → navy fill (`bg-[#0D2B5E] text-white`). Secondary → outlined accent blue. Destructive → `#991B1B`.
+3. **Cards**: `.panel` on night surfaces. Paper (`bg-paper text-ink shadow-paper`) only for things that are paper in real life: slip, company file, registers, forms.
+4. **Buttons**: `.btn` plus `.btn-plate` (main action on night), `.btn-signal` (main action on paper), `.btn-line` (secondary), `.btn-night` (on yellow).
 5. **Responsive**: Mobile-first. `CallBasisForm` and Navbar must be flawless at 320px viewport. Use `md:` and `lg:` prefixes to scale up.
-6. **Entrance animations**: Wrap new sections in `<motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }}>`. Stagger children with `transition={{ delay: index * 0.1 }}`.
+6. **Entrance animations**: wrap blocks in `<Reveal>` (CSS scroll-driven, content stays visible without JS). Never gate the request slip or company file. Above the fold use `.rise`. Animate transforms and opacity only.
 7. **No inline styles**: Use Tailwind classes or MUI `sx` prop — never `style={{}}` unless truly dynamic.
-8. **Dark sections**: Use `bg-[#0D2B5E]` or `bg-[#0A1F45]` with `text-white`. Light sections: `bg-[#F1F5F9]` or `bg-white`.
+8. **Sections**: alternate `bg-night` (default) and `bg-night-2`. No stock photos.
 
 ## Shared components to always reuse
 
