@@ -1,380 +1,396 @@
 'use client'
 
-import { useState, FormEvent } from 'react'
-import { Car, Calendar, MapPin, Clock, ArrowRight, CheckCircle } from 'lucide-react'
-import { VEHICLE_CATEGORIES } from '@/lib/constants'
+import { useEffect, useRef, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import { Loader2, Phone } from 'lucide-react'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { useOtp } from '@/hooks/useOtp'
+import { useAppSelector } from '@/store'
+import { submitLeadApi } from '@/lib/api'
+import { leadFormSchema, type LeadFormData } from '@/lib/validators'
+import { FLEET } from '@/lib/fleet'
+import { PHONE_HREF } from '@/lib/constants'
+import { cn } from '@/lib/utils'
+import { companyInfo } from '@/data/companyInfo'
 
-const FEATURES = [
-  { icon: Car, title: 'All vehicle categories', sub: 'Sedan, SUV, Minibus, Bus & more' },
-  { icon: Calendar, title: 'Flexible contracts', sub: 'Daily, weekly, monthly terms' },
-  { icon: MapPin, title: 'Pan-India coverage', sub: 'All major cities and highways' },
-  { icon: Clock, title: '2-hour response time', sub: 'Our team calls you back fast' },
+const DEFAULTS: LeadFormData = {
+  serviceType: 'trip',
+  vehicleCount: '1',
+  customerName: '',
+  vehicleType: 'Sedan',
+  pickupLocation: '',
+  dropLocation: '',
+  tripStartDate: '',
+  tripEndDate: '',
+  tripStartTime: '',
+  contactNumber: '',
+  additionalNotes: '',
+}
+
+const SERVICES = [
+  { value: 'trip', label: 'A vehicle for a trip' },
+  { value: 'contract', label: 'Vehicles on contract' },
+] as const
+
+const STEPS = [
+  { title: 'Send the form', text: 'Pick-up, date, vehicle and your mobile number.' },
+  { title: 'We call you', text: 'Within 2 hours, with the price for your dates and route.' },
+  { title: 'Your vehicle arrives', text: 'With its driver, on a yellow commercial plate.' },
 ]
 
+/* A radio that looks like a tile: the input covers it, the span shows its state */
+const tile =
+  'flex h-full w-full rounded-lg border border-edge bg-white text-ink transition-colors peer-hover:border-ink-muted peer-checked:border-signal peer-checked:bg-signal peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus'
+
+function todayIso() {
+  const d = new Date()
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+}
+
+interface FieldProps {
+  id: string
+  label: string
+  error?: string
+  optional?: boolean
+  className?: string
+  children: React.ReactNode
+}
+
+function Field({ id, label, error, optional, className, children }: FieldProps) {
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="field-label">
+        {label}
+        {optional && <span className="font-normal text-ink-muted"> (optional)</span>}
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="field-error">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function CallBasisForm() {
-  const [form, setForm] = useState({
-    name: '', vehicleType: '', pickup: '', drop: '',
-    startDate: '', endDate: '', startTime: '', endTime: '',
-    phone: '', notes: '',
+  const [step, setStep] = useState<'details' | 'verify' | 'done'>('details')
+  const [code, setCode] = useState('')
+  const submittedToken = useRef<string | null>(null)
+  const prefill = useAppSelector((s) => s.form.prefill)
+  const otp = useOtp()
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm<LeadFormData>({ resolver: zodResolver(leadFormSchema), defaultValues: DEFAULTS })
+
+  const startDate = useWatch({ control, name: 'tripStartDate' })
+
+  // Carry over what was picked elsewhere on the page
+  useEffect(() => {
+    if (prefill?.serviceType) setValue('serviceType', prefill.serviceType)
+    if (prefill?.vehicleType) setValue('vehicleType', prefill.vehicleType)
+  }, [prefill, setValue])
+
+  const { mutate: submitLead, ...lead } = useMutation({
+    mutationFn: submitLeadApi,
+    onSuccess: (res) => {
+      if (res.success) setStep('done')
+    },
   })
-  const [submitted, setSubmitted] = useState(false)
-  const [loading, setLoading] = useState(false)
 
-  const handle = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-    setForm({ ...form, [k]: e.target.value })
+  const sendRequest = (sessionToken: string) => submitLead({ ...getValues(), sessionToken })
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    await new Promise(r => setTimeout(r, 800))
-    setLoading(false)
-    setSubmitted(true)
-    setTimeout(() => setSubmitted(false), 5000)
+  // The number is verified: send the request without asking for another click
+  useEffect(() => {
+    if (!otp.sessionToken || submittedToken.current === otp.sessionToken) return
+    submittedToken.current = otp.sessionToken
+    submitLead({ ...getValues(), sessionToken: otp.sessionToken })
+  }, [otp.sessionToken, submitLead, getValues])
+
+  const onDetails = (data: LeadFormData) => {
+    otp.reset()
+    lead.reset()
+    setCode('')
+    otp.sendOtp(data.contactNumber)
+    setStep('verify')
   }
 
-  if (submitted) {
-    return (
-      <section
-        id="call-basis-form"
-        style={{
-          background: 'radial-gradient(ellipse 900px 500px at 100% 0%, rgba(200,149,108,0.12) 0%, transparent 60%), #fafaf8',
-          padding: 'clamp(72px, 8vw, 120px) 0',
-        }}
-      >
-        <div className="container-wide" style={{ maxWidth: '520px' }}>
-          <div
-            style={{
-              background: '#fff',
-              borderRadius: '18px',
-              padding: '56px 40px',
-              textAlign: 'center',
-              border: '1px solid rgba(0,0,0,0.04)',
-              boxShadow: '0 24px 60px -20px rgba(10,15,28,0.08)',
-            }}
-          >
-            <div
-              style={{
-                width: '64px',
-                height: '64px',
-                borderRadius: '16px',
-                background: '#f0fdf4',
-                display: 'grid',
-                placeItems: 'center',
-                margin: '0 auto 24px',
-                color: '#1a7a42',
-              }}
-            >
-              <CheckCircle size={28} />
-            </div>
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '26px', fontWeight: 700, marginBottom: '12px', color: '#0a0f1c' }}>
-              Booking received
-            </h3>
-            <p style={{ color: '#6b7280', fontSize: '15px', lineHeight: 1.6, margin: 0 }}>
-              Our fleet specialists will call you back within 2 hours with a tailored quote.
-            </p>
-          </div>
-        </div>
-      </section>
-    )
+  const startOver = () => {
+    otp.reset()
+    lead.reset()
+    reset(DEFAULTS)
+    setCode('')
+    setStep('details')
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    fontFamily: 'var(--font-body)',
-    fontSize: '14px',
-    padding: '12px 14px',
-    border: '1px solid #e5e2dd',
-    borderRadius: '10px',
-    background: '#fafaf8',
-    color: '#0a0f1c',
-    outline: 'none',
-    transition: 'all 0.2s',
-  }
+  const aria = (name: keyof LeadFormData) => ({
+    id: name,
+    'aria-invalid': !!errors[name],
+    'aria-describedby': errors[name] ? `${name}-error` : undefined,
+  })
+
+  const leadError = lead.isError
+    ? 'Your request did not go through. Check your connection and try again.'
+    : lead.data && !lead.data.success
+      ? lead.data.error || 'Your request did not go through. Try again.'
+      : null
 
   return (
-    <section
-      id="call-basis-form"
-      style={{
-        position: 'relative',
-        background: 'radial-gradient(ellipse 900px 500px at 100% 0%, rgba(200,149,108,0.12) 0%, transparent 60%), #fafaf8',
-        padding: 'clamp(72px, 8vw, 120px) 0',
-      }}
-    >
-      <div className="container-wide">
-        <div className="booking-grid-layout">
-          {/* Left info */}
-          <div>
-            <span
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 600,
-                fontSize: '11px',
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                color: '#c8956c',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '10px',
-                marginBottom: '24px',
-              }}
+    <section id="trip" className="section-py bg-night-2">
+      <div className="container-wide grid items-start gap-x-14 gap-y-9 lg:grid-cols-[1fr_1.35fr]">
+        <div className="lg:sticky lg:top-28">
+          <SectionHeading
+            title="Book a vehicle for a trip"
+            subtitle="Takes about a minute. You get a price on the call, and sending the request costs nothing."
+          />
+          <ol className="mt-6 flex flex-col gap-4">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="flex items-start gap-3.5">
+                <span
+                  aria-hidden
+                  className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full border border-line font-heading text-[16px] font-semibold text-glow"
+                >
+                  {i + 1}
+                </span>
+                <span>
+                  <strong className="block font-semibold">{s.title}</strong>
+                  <span className="text-[16px] text-haze">{s.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <div className="panel mt-7 max-w-[420px] px-5 py-4">
+            <p className="text-[15px] text-haze">Rather talk? Dispatch is open 24×7.</p>
+            <a
+              href={PHONE_HREF}
+              className="inline-flex min-h-12 items-center gap-2.5 font-heading text-[clamp(28px,8vw,32px)] font-bold leading-none text-glow hover:underline"
             >
-              Book Now
-              <span style={{ display: 'block', width: '28px', height: '1.5px', background: 'currentColor', opacity: 0.5, borderRadius: '1px' }} />
-            </span>
-            <h2
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontWeight: 800,
-                fontSize: 'clamp(30px, 3.4vw, 46px)',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.08,
-                color: '#0a0f1c',
-                marginBottom: '20px',
-              }}
-            >
-              Request a vehicle
-              <br />
-              <span style={{ color: '#c8956c' }}>on call basis.</span>
-            </h2>
-            <p
-              style={{
-                fontSize: '15.5px',
-                color: '#6b7280',
-                lineHeight: 1.65,
-                marginBottom: '36px',
-                maxWidth: '460px',
-              }}
-            >
-              Fill in your trip details and our fleet specialists will call you back within 2 hours
-              with a tailored quote.
-            </p>
+              <Phone size={24} aria-hidden />
+              {companyInfo.phone}
+            </a>
+          </div>
+        </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-              {FEATURES.map(({ icon: Icon, title, sub }) => (
-                <div key={title} style={{ display: 'flex', alignItems: 'flex-start', gap: '14px' }}>
-                  <div
-                    style={{
-                      width: '38px',
-                      height: '38px',
-                      borderRadius: '10px',
-                      background: '#f5f3f0',
-                      display: 'grid',
-                      placeItems: 'center',
-                      color: '#c8956c',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <Icon size={16} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '14px', fontWeight: 600, color: '#0a0f1c', marginBottom: '2px' }}>{title}</div>
-                    <div style={{ fontSize: '12.5px', color: '#9ca3af' }}>{sub}</div>
-                  </div>
-                </div>
-              ))}
+        <div id="call-basis-form" className="rounded-md bg-paper text-ink shadow-paper">
+          {/* Slip header, torn along the dashed line */}
+          <div className="relative flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-rule px-[clamp(18px,2.6vw,30px)] py-[18px]">
+            <div>
+              <p className="font-heading text-[22px] font-semibold leading-tight">Request a vehicle</p>
+              <p className="mt-0.5 text-[14px] text-ink-muted">We call back within 2 hours.</p>
             </div>
+            <span className="stamp">100% Taxi Plated</span>
           </div>
 
-          {/* Right form */}
-          <div
-            style={{
-              background: '#fff',
-              borderRadius: '18px',
-              padding: 'clamp(24px, 4vw, 32px)',
-              border: '1px solid rgba(0,0,0,0.04)',
-              boxShadow: '0 24px 60px -20px rgba(10,15,28,0.08)',
-            }}
-          >
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '18px', fontWeight: 700, color: '#0a0f1c', marginBottom: '4px' }}>
-              Trip Details
-            </h3>
-            <p style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '24px' }}>All fields marked * are required</p>
-
-            <form onSubmit={submit}>
-              <div className="field-grid-2">
-                {/* Name */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Your Name *</label>
-                  <input type="text" required value={form.name} onChange={handle('name')} placeholder="Full name" style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(10,15,28,0.06)' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8'; e.target.style.boxShadow = 'none' }}
-                  />
-                </div>
-
-                {/* Vehicle Type */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Vehicle Type *</label>
-                  <select required value={form.vehicleType} onChange={handle('vehicleType')} style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8' }}
-                  >
-                    <option value="">Select vehicle</option>
-                    {VEHICLE_CATEGORIES.filter(c => c !== 'All').map(c => (
-                      <option key={c} value={c}>{c}</option>
+          <div className="px-[clamp(18px,2.6vw,30px)] pb-7 pt-6">
+            {step === 'details' && (
+              <form
+                onSubmit={handleSubmit(onDetails)}
+                noValidate
+                aria-label="Vehicle request form"
+                className="grid gap-x-4 gap-y-[18px] sm:grid-cols-2"
+              >
+                <fieldset className="min-w-0 sm:col-span-2">
+                  <legend className="field-label">I need</legend>
+                  <div className="grid gap-2.5 sm:flex">
+                    {SERVICES.map((s) => (
+                      <label key={s.value} className="relative">
+                        <input
+                          type="radio"
+                          value={s.value}
+                          {...register('serviceType')}
+                          className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                        />
+                        <span className={cn(tile, 'min-h-12 items-center px-4 text-[16px] font-semibold')}>{s.label}</span>
+                      </label>
                     ))}
-                  </select>
-                </div>
+                  </div>
+                </fieldset>
 
-                {/* Pickup */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Pickup Location *</label>
-                  <input type="text" required value={form.pickup} onChange={handle('pickup')} placeholder="City, landmark…" style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(10,15,28,0.06)' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8'; e.target.style.boxShadow = 'none' }}
+                <Field id="pickupLocation" label="Pick-up" error={errors.pickupLocation?.message}>
+                  <input {...register('pickupLocation')} {...aria('pickupLocation')} className="field" placeholder="City or address" />
+                </Field>
+                <Field id="dropLocation" label="Drop" optional error={errors.dropLocation?.message}>
+                  <input {...register('dropLocation')} {...aria('dropLocation')} className="field" placeholder="City or address" />
+                </Field>
+                <Field id="tripStartDate" label="Date" error={errors.tripStartDate?.message}>
+                  <input type="date" min={todayIso()} {...register('tripStartDate')} {...aria('tripStartDate')} className="field" />
+                </Field>
+                <Field id="tripEndDate" label="Until" optional error={errors.tripEndDate?.message}>
+                  <input type="date" min={startDate || todayIso()} {...register('tripEndDate')} {...aria('tripEndDate')} className="field" />
+                </Field>
+                <Field id="tripStartTime" label="Pick-up time" optional error={errors.tripStartTime?.message}>
+                  <input type="time" {...register('tripStartTime')} {...aria('tripStartTime')} className="field" />
+                </Field>
+                <Field id="vehicleCount" label="Number of vehicles" error={errors.vehicleCount?.message}>
+                  <input inputMode="numeric" maxLength={3} {...register('vehicleCount')} {...aria('vehicleCount')} className="field" />
+                </Field>
+
+                <fieldset className="min-w-0 sm:col-span-2">
+                  <legend className="field-label">Vehicle type</legend>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {FLEET.map((f) => (
+                      <label key={f.category} className="relative">
+                        <input
+                          type="radio"
+                          value={f.category}
+                          {...register('vehicleType')}
+                          className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                        />
+                        <span className={cn(tile, 'flex-col justify-end px-3 py-3 leading-tight')}>
+                          <span className="text-[16px] font-semibold">{f.category}</span>
+                          <span className="text-[13px] opacity-85">up to {f.passengers}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <Field id="additionalNotes" label="Notes" optional error={errors.additionalNotes?.message} className="sm:col-span-2">
+                  <textarea rows={2} {...register('additionalNotes')} {...aria('additionalNotes')} className="field" placeholder="Timings, stops, anything the driver should know" />
+                </Field>
+
+                <Field id="customerName" label="Your name" error={errors.customerName?.message}>
+                  <input autoComplete="name" {...register('customerName')} {...aria('customerName')} className="field" placeholder="Full name" />
+                </Field>
+                <Field id="contactNumber" label="Mobile" error={errors.contactNumber?.message}>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    maxLength={10}
+                    {...register('contactNumber')}
+                    {...aria('contactNumber')}
+                    className="field"
+                    placeholder="10-digit mobile number"
                   />
-                </div>
+                </Field>
 
-                {/* Drop */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Drop Location *</label>
-                  <input type="text" required value={form.drop} onChange={handle('drop')} placeholder="City, landmark…" style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(10,15,28,0.06)' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8'; e.target.style.boxShadow = 'none' }}
-                  />
+                <div className="flex flex-wrap items-center gap-x-[18px] gap-y-3 sm:col-span-2">
+                  <button type="submit" className="btn btn-signal min-h-[52px] px-7 max-sm:w-full">Send request</button>
+                  <p className="flex-[1_1_220px] text-[14px] text-ink-muted">
+                    We text a code to confirm your number. No payment.
+                  </p>
                 </div>
+              </form>
+            )}
 
-                {/* Start Date */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Start Date *</label>
-                  <input type="date" required value={form.startDate} onChange={handle('startDate')} style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8' }}
-                  />
-                </div>
+            {step === 'verify' && (
+              <div className="mx-auto max-w-[420px] py-4 sm:py-10">
+                <h3 className="text-[32px] font-bold">Enter the 6-digit code</h3>
+                <p className="mt-2 text-ink-muted">
+                  {otp.isSending ? 'Sending a code to' : otp.sendError ? 'No code sent to' : 'Sent to'} +91 {getValues('contactNumber')}.{' '}
+                  <button
+                    type="button"
+                    onClick={() => setStep('details')}
+                    className="font-semibold text-signal underline underline-offset-2"
+                  >
+                    Change details
+                  </button>
+                </p>
 
-                {/* End Date */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>End Date *</label>
-                  <input type="date" required value={form.endDate} onChange={handle('endDate')} style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8' }}
-                  />
-                </div>
-
-                {/* Start Time */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Pickup Time *</label>
-                  <input type="time" required value={form.startTime} onChange={handle('startTime')} style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8' }}
-                  />
-                </div>
-
-                {/* End Time */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Drop-off Time *</label>
-                  <input type="time" required value={form.endTime} onChange={handle('endTime')} style={inputStyle}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8' }}
-                  />
-                </div>
-
-                {/* Phone — full width */}
-                <div style={{ gridColumn: '1/-1', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Contact Number *</label>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'stretch',
-                      border: '1px solid #e5e2dd',
-                      borderRadius: '10px',
-                      background: '#fafaf8',
-                      overflow: 'hidden',
+                {otp.verified ? (
+                  <div className="mt-7" aria-live="polite">
+                    {leadError ? (
+                      <>
+                        <p role="alert" className="rounded-lg bg-stamp/10 p-4 text-[16px] font-medium text-stamp">{leadError}</p>
+                        <button
+                          type="button"
+                          onClick={() => otp.sessionToken && sendRequest(otp.sessionToken)}
+                          disabled={lead.isPending}
+                          className="btn btn-signal mt-4 w-full"
+                        >
+                          Send again
+                        </button>
+                      </>
+                    ) : (
+                      <p className="flex items-center gap-3 font-semibold">
+                        <Loader2 size={20} className="animate-spin text-signal" aria-hidden />
+                        Number confirmed. Sending your request…
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <form
+                    className="mt-6"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      otp.verifyOtp(getValues('contactNumber'), code)
                     }}
                   >
-                    <span
-                      style={{
-                        display: 'grid',
-                        placeItems: 'center',
-                        padding: '0 14px',
-                        background: '#f5f3f0',
-                        fontSize: '13px',
-                        fontWeight: 600,
-                        color: '#2d3036',
-                        borderRight: '1px solid #e5e2dd',
-                        flexShrink: 0,
-                      }}
-                    >
-                      +91
-                    </span>
+                    <label htmlFor="otp-code" className="field-label">Code from the text message</label>
                     <input
-                      type="tel"
-                      required
-                      maxLength={10}
-                      value={form.phone}
-                      onChange={handle('phone')}
-                      placeholder="10-digit mobile number"
-                      style={{ ...inputStyle, border: 'none', borderRadius: 0, background: 'transparent', flex: 1 }}
+                      id="otp-code"
+                      autoFocus
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                      aria-invalid={!!otp.verifyError}
+                      aria-describedby={otp.verifyError || otp.sendError ? 'otp-error' : undefined}
+                      className="field h-16 text-center font-mono text-[30px] font-bold tracking-[0.35em]"
                     />
-                  </div>
-                </div>
+                    {(otp.verifyError || otp.sendError) && (
+                      <p id="otp-error" role="alert" className="field-error">
+                        {otp.verifyError || otp.sendError}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={code.length !== 6 || otp.isVerifying}
+                      className="btn btn-signal mt-5 min-h-[52px] w-full"
+                    >
+                      {otp.isVerifying ? 'Checking…' : 'Confirm and send request'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={otp.countdown > 0 || otp.isSending}
+                      onClick={() => otp.sendOtp(getValues('contactNumber'))}
+                      className="mt-2 min-h-11 w-full text-[16px] font-semibold text-signal disabled:text-ink-muted"
+                    >
+                      {otp.countdown > 0 ? `Resend code in ${otp.countdown}s` : 'Resend code'}
+                    </button>
+                  </form>
+                )}
 
-                {/* Notes — full width */}
-                <div style={{ gridColumn: '1/-1', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b7280' }}>Additional Notes</label>
-                  <textarea
-                    rows={3}
-                    value={form.notes}
-                    onChange={handle('notes')}
-                    placeholder="Passenger count, luggage, special requirements…"
-                    style={{ ...inputStyle, resize: 'vertical', minHeight: '84px' }}
-                    onFocus={e => { e.target.style.borderColor = '#0a0f1c'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(10,15,28,0.06)' }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e2dd'; e.target.style.background = '#fafaf8'; e.target.style.boxShadow = 'none' }}
-                  />
-                </div>
+                <p className="mt-6 border-t border-rule pt-4 text-[16px] text-ink-muted">
+                  No code? Call{' '}
+                  <a href={PHONE_HREF} className="whitespace-nowrap font-semibold text-signal hover:underline">
+                    {companyInfo.phone}
+                  </a>{' '}
+                  and we take the request by phone.
+                </p>
               </div>
+            )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                style={{
-                  width: '100%',
-                  marginTop: '24px',
-                  background: loading ? '#6b7280' : '#0a0f1c',
-                  color: '#fff',
-                  padding: '16px',
-                  borderRadius: '12px',
-                  fontFamily: 'var(--font-heading)',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '10px',
-                  border: 'none',
-                  cursor: loading ? 'not-allowed' : 'pointer',
-                  transition: 'all 0.3s',
-                }}
-                onMouseEnter={e => { if (!loading) e.currentTarget.style.background = '#1a2332' }}
-                onMouseLeave={e => { if (!loading) e.currentTarget.style.background = '#0a0f1c' }}
-              >
-                {loading ? 'Submitting…' : 'Submit Booking Request'}
-                {!loading && <ArrowRight size={15} />}
-              </button>
-            </form>
+            {step === 'done' && (
+              <div role="status" className="mx-auto max-w-[460px] py-10 text-center sm:py-16">
+                <span className="stamp px-6 pb-2 pt-3 text-[clamp(22px,6vw,30px)]">Request sent</span>
+                <p className="mt-8 text-[18px]">
+                  A fleet manager will call +91 {getValues('contactNumber')} within 2 hours.
+                </p>
+                {lead.data?.data?.leadId && (
+                  <p className="mt-3 text-ink-muted">
+                    Your reference: <strong className="font-mono text-ink">{lead.data.data.leadId}</strong>
+                  </p>
+                )}
+                <button type="button" onClick={startOver} className="btn btn-line mt-8 text-signal">
+                  Request another vehicle
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
-
-      <style>{`
-        .booking-grid-layout {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 56px;
-          align-items: start;
-        }
-        .field-grid-2 {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 14px;
-        }
-        @media (min-width: 640px) {
-          .field-grid-2 { grid-template-columns: 1fr 1fr; }
-        }
-        @media (min-width: 1024px) {
-          .booking-grid-layout { grid-template-columns: 1fr 1.1fr; gap: 80px; }
-        }
-      `}</style>
     </section>
   )
 }

@@ -19,7 +19,8 @@ export async function sendLeadEmail(lead: {
   const formatDate = (d: string) =>
     new Date(d).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
   const formattedStartDate = formatDate(lead.tripStartDate)
-  const formattedEndDate = formatDate(lead.tripEndDate)
+  const notGiven = 'Not given'
+  const formattedEndDate = lead.tripEndDate ? formatDate(lead.tripEndDate) : notGiven
 
   const html = `
 <!DOCTYPE html>
@@ -38,11 +39,11 @@ export async function sendLeadEmail(lead: {
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; width: 40%; color: #334155;">Customer Name</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.customerName}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Mobile</td><td style="padding: 10px; border: 1px solid #E2E8F0;">+91-${lead.contactNumber}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Pickup</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.pickupLocation}</td></tr>
-      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Drop</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.dropLocation}</td></tr>
+      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Drop</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.dropLocation || notGiven}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Trip Start Date</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${formattedStartDate}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Trip End Date</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${formattedEndDate}</td></tr>
-      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Start Time</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.tripStartTime}</td></tr>
-      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">End Time</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.tripEndTime}</td></tr>
+      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Start Time</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.tripStartTime || notGiven}</td></tr>
+      <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">End Time</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.tripEndTime || notGiven}</td></tr>
       <tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Vehicle Type</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.vehicleType}</td></tr>
       ${lead.additionalNotes ? `<tr><td style="padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Notes</td><td style="padding: 10px; border: 1px solid #E2E8F0;">${lead.additionalNotes}</td></tr>` : ''}
     </table>

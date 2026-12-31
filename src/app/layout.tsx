@@ -1,4 +1,5 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import { Archivo, Instrument_Sans } from 'next/font/google'
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter'
 import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
@@ -8,11 +9,15 @@ import { QueryProvider } from '@/lib/queryProvider'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { UtilityBar } from '@/components/layout/UtilityBar'
-import { MobileMenu } from '@/components/layout/MobileMenu'
 import { MainWrapper } from '@/components/layout/MainWrapper'
 import { FloatingWidgets } from '@/components/layout/FloatingWidgets'
 import { SEO_DEFAULTS } from '@/lib/constants'
 import './globals.css'
+
+const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', display: 'swap' })
+const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' })
+
+export const viewport: Viewport = { themeColor: '#0e141f' }
 
 export const metadata: Metadata = {
   metadataBase: new URL(SEO_DEFAULTS.url),
@@ -90,7 +95,10 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${archivo.variable} ${instrument.variable}`}
+    >
       <head>
         <script
           type="application/ld+json"
@@ -107,7 +115,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Navbar />
                 <MainWrapper>{children}</MainWrapper>
                 <Footer />
-                <MobileMenu />
                 <FloatingWidgets />
               </QueryProvider>
             </ReduxProvider>
