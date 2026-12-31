@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next'
-import { marketplaceListings } from '@/data/marketplace'
+import { getPublicListings } from '@/lib/marketplaceDb'
 import { SEO_DEFAULTS } from '@/lib/constants'
+
+export const dynamic = 'force-dynamic'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SEO_DEFAULTS.url
@@ -13,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/privacy-policy`, lastModified: new Date(), changeFrequency: 'yearly', priority: 0.3 },
   ]
 
-  const marketplacePages: MetadataRoute.Sitemap = marketplaceListings.map((l) => ({
+  const marketplacePages: MetadataRoute.Sitemap = getPublicListings().map((l) => ({
     url: `${base}/marketplace/${l.slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',

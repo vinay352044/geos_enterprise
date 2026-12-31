@@ -4,11 +4,11 @@ import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 
 const MILESTONES = [
-  { year: '1988', event: 'George Varghese founds GEOS in Ahmedabad. First government transport contracts.' },
+  { year: '1988', event: 'P. C. Varghese starts GEOS in Ahmedabad. First government transport contracts.' },
   { year: '1990s', event: 'Corporate fleets. First energy sector clients in western India.' },
   { year: '2000s', event: 'Contracts with ONGC and BPCL.' },
-  { year: '2010s', event: 'Vedanta, GVK EMRI and Adani. The whole fleet moves to commercial plates.' },
-  { year: 'Today', event: 'Contracts, single trips, and our retired vehicles sold directly.' },
+  { year: '2010s', event: 'Vedanta, GVK EMRI and Adani.' },
+  { year: 'Today', event: 'George Varghese and Anish George lead GEOS together, with 400+ Boleros looked after for 112 across Gujarat.' },
 ]
 
 const LINE = 'absolute left-[5px] top-2 h-[calc(100%-8px)] w-px bg-current lg:left-0 lg:top-[5px] lg:h-px lg:w-full'

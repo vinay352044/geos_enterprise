@@ -12,7 +12,7 @@ import { Reveal } from '@/components/ui/Reveal'
 import { useAppDispatch, useAppSelector } from '@/store'
 import { resetMarketplaceFilter, setMarketplaceFilter } from '@/store/slices/uiSlice'
 import { getListingCategory } from '@/lib/fleet'
-import { VEHICLE_CATEGORIES } from '@/lib/constants'
+import { PHONE_HREF, VEHICLE_CATEGORIES } from '@/lib/constants'
 import type { MarketplaceListing } from '@/types'
 
 /** Applies ?category= from the footer links */
@@ -65,14 +65,14 @@ export default function MarketplacePage() {
 
       <PageHeader
         title="Used vehicles from our fleet"
-        lead="We ran these ourselves. Each listing shows year, kilometres and price, and you can see the service records."
+        lead="Retired from our own fleet, so we can show you the service records."
       >
         <ComplianceBadge label="100% Taxi Plated" size="medium" />
       </PageHeader>
 
-      <section className="min-h-[60vh] pb-20 pt-8 lg:pb-28 lg:pt-12">
+      <section className="pb-20 pt-8 lg:pb-28 lg:pt-12">
         <div className="container-wide">
-          <FilterBar />
+          {listings.length > 0 && <FilterBar />}
 
           {status === 'loading' && (
             <div role="status" aria-label="Loading vehicles" className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
@@ -89,7 +89,14 @@ export default function MarketplacePage() {
             </p>
           )}
 
-          {status === 'ready' && filtered.length === 0 && (
+          {status === 'ready' && listings.length === 0 && (
+            <p className="panel p-6 text-[18px] text-mist">
+              New vehicles coming soon.{' '}
+              <a href={PHONE_HREF} className="font-semibold text-glow hover:underline">Call us</a> to ask what is available.
+            </p>
+          )}
+
+          {status === 'ready' && listings.length > 0 && filtered.length === 0 && (
             <div className="max-w-[520px] py-16">
               <h2 className="text-[36px]">No vehicle matches these filters</h2>
               <p className="mt-3 text-[17px] text-haze">

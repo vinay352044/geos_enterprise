@@ -17,7 +17,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
       },
       {
         q: 'Does the vehicle come with a driver?',
-        a: 'Yes. Vehicles hired for a trip arrive with a driver. Put timings, stops and anything else the driver should know in the notes on the request slip.',
+        a: 'Yes, when you hire for a trip. On a fleet contract we can supply and maintain the vehicles only, or send drivers too.',
       },
       {
         q: 'How fast do you respond?',
@@ -59,7 +59,7 @@ export const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     items: [
       {
         q: 'Can I buy a used vehicle from your fleet?',
-        a: 'Yes. We sell vehicles retired from our own fleet directly, without a dealer in between. Open any vehicle for sale to see its year, kilometres and price.',
+        a: 'Yes. We sell vehicles retired from our own fleet directly, without a dealer in between. Call us to ask what is available.',
       },
       {
         q: 'Can I use a taxi plated vehicle as a private car?',

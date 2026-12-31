@@ -16,7 +16,7 @@ export function YardGallery() {
     <section id="yard" className="section-py">
       <div className="container-wide">
         <SectionHeading
-          title="Our vehicles. Our yard. Our drivers."
+          title="Run from Ahmedabad, working across Gujarat"
           action={<ComplianceBadge label="100% Taxi Plated" />}
         />
         <Reveal className="mt-9 grid gap-4 lg:grid-cols-[1.5fr_1fr]">

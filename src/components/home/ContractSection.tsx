@@ -4,10 +4,10 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 import { StepList } from '@/components/ui/StepList'
 
 const SERVICES = [
-  { title: 'Employee transportation', text: 'Shift-time pick-up and drop for plant and office staff.' },
-  { title: 'Government and emergency fleet', text: 'Ambulances and pink vans run for government services.' },
-  { title: 'Travellers for teams', text: '12 to 26 seat Force Travellers for site visits and events.' },
-  { title: 'Cars with assured drivers', text: 'Etios, Ciaz, Innova Crysta or Fortuner for officers and guests.' },
+  { title: 'Staff transport', text: 'Shift-time pick-up and drop for plants and offices.' },
+  { title: 'Officer and guest cars', text: 'Sedans and SUVs with drivers, by the day, week or month.' },
+  { title: 'Government fleets', text: 'Boleros for 112 and vans for Khilkhilat, across Gujarat.' },
+  { title: 'Fleet maintenance', text: 'Service, repairs, tyres, batteries and records for large fleets.' },
 ]
 
 const STEPS = [
@@ -22,13 +22,10 @@ export function ContractSection() {
     <section id="contract" className="section-py">
       <div className="container-wide grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
         <div>
-          <SectionHeading
-            title="Vehicles on contract"
-            subtitle="One vehicle or a hundred, in Gujarat or outside it. You get one person to call about vehicles, papers and problems."
-          />
+          <SectionHeading title="What we do on contract" />
 
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <RequestLink serviceType="contract" className="btn btn-plate">Request vehicles on contract</RequestLink>
+            <RequestLink serviceType="contract" className="btn btn-plate">Get a contract quote</RequestLink>
             <a href="#file" className="text-link">See the company file</a>
           </div>
         </div>
