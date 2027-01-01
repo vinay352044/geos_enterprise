@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getAllListings, createListing } from '@/lib/marketplaceDb'
+import { getAdminListings, createListing } from '@/lib/marketplaceDb'
 
 export async function GET() {
-  const listings = getAllListings()
+  const listings = getAdminListings()
   return NextResponse.json({ success: true, data: listings })
 }
 

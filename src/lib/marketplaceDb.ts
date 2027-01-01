@@ -84,6 +84,11 @@ export function getAllListings(): MarketplaceListing[] {
 // anything added in the admin panel from now on is public straight away.
 const HIDDEN_IDS = ['m001', 'm002', 'm003', 'm1773912901015']
 
+/** Every listing, with whether visitors can see it. */
+export function getAdminListings(): (MarketplaceListing & { hidden: boolean })[] {
+  return getAllListings().map((l) => ({ ...l, hidden: HIDDEN_IDS.includes(l.id) }))
+}
+
 /** Listings visitors may see. */
 export function getPublicListings(): MarketplaceListing[] {
   return getAllListings().filter((l) => !HIDDEN_IDS.includes(l.id))
