@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Image from 'next/image'
+import Link from 'next/link'
+import { BrandMark } from '@/components/ui/BrandMark'
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('')
@@ -25,67 +26,56 @@ export default function AdminLoginPage() {
       if (data.success) {
         router.push('/admin/marketplace')
       } else {
-        setError(data.error || 'Invalid credentials')
+        setError('Wrong username or password.')
       }
     } catch {
-      setError('Network error. Please try again.')
+      setError('Could not reach the server. Check your connection and try again.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#F5F7FC' }}>
-      <div className="bg-white rounded-2xl shadow-xl p-10 w-full max-w-md" style={{ border: '1px solid #E8ECF4' }}>
-        <div className="text-center mb-8">
-          <div className="relative w-16 h-16 mx-auto mb-4">
-            <Image src="/images/geos-logo-new.jpg" alt="GEOS Enterprises" fill className="object-contain rounded-lg" />
-          </div>
-          <h1 className="font-heading font-bold text-2xl" style={{ color: '#12235A' }}>Admin Portal</h1>
-          <p className="text-sm mt-1" style={{ color: '#334155' }}>GEOS Enterprises — Marketplace Management</p>
-        </div>
+    <div className="grid min-h-screen place-items-center bg-night px-[18px] py-10">
+      <div className="w-full max-w-[420px] rounded-md bg-paper p-6 shadow-paper sm:p-9">
+        <BrandMark />
+        <h1 className="mt-5 text-[32px]">Admin login</h1>
+        <p className="mt-2 text-ink-muted">Add, edit and remove vehicles for sale.</p>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="mt-7 grid gap-5">
           <div>
-            <label className="block text-sm font-semibold mb-1" style={{ color: '#12235A' }}>Username</label>
+            <label htmlFor="username" className="field-label">Username</label>
             <input
-              type="text"
+              id="username"
               value={username}
-              onChange={e => setUsername(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border outline-none focus:ring-2 text-sm"
-              style={{ borderColor: '#E8ECF4', backgroundColor: '#F5F7FC' }}
-              placeholder="admin"
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              className="field"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold mb-1" style={{ color: '#12235A' }}>Password</label>
+            <label htmlFor="password" className="field-label">Password</label>
             <input
+              id="password"
               type="password"
               value={password}
-              onChange={e => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border outline-none focus:ring-2 text-sm"
-              style={{ borderColor: '#E8ECF4', backgroundColor: '#F5F7FC' }}
-              placeholder="••••••••"
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              className="field"
               required
             />
           </div>
-
-          {error && (
-            <div className="text-sm text-center py-2 px-4 rounded-lg" style={{ backgroundColor: '#FDECEA', color: '#8E1B2D' }}>
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-lg font-heading font-bold text-white text-sm uppercase tracking-wide transition-colors"
-            style={{ backgroundColor: loading ? '#aaa' : '#8E1B2D' }}
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
+          {error && <p role="alert" className="font-medium text-stamp">{error}</p>}
+          <button type="submit" disabled={loading} className="btn btn-signal">
+            {loading ? 'Logging in…' : 'Log in'}
           </button>
         </form>
+
+        <Link href="/" className="mt-4 inline-flex min-h-11 items-center font-semibold text-signal hover:underline">
+          Back to website
+        </Link>
       </div>
     </div>
   )

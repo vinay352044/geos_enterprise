@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { RequestLink } from '@/components/ui/RequestLink'
-import { NAV_LINKS, PHONE_HREF } from '@/lib/constants'
+import { ADMIN_URL, NAV_LINKS, PHONE_HREF } from '@/lib/constants'
 import { companyInfo } from '@/data/companyInfo'
 import { cn } from '@/lib/utils'
 
@@ -135,6 +135,14 @@ export function Navbar() {
                   <Phone size={17} aria-hidden />
                   {companyInfo.phone}
                 </a>
+                <Link
+                  href={ADMIN_URL}
+                  prefetch={false}
+                  onClick={close}
+                  className="inline-flex min-h-11 items-center justify-center text-[15px] text-haze hover:text-glow"
+                >
+                  Admin login
+                </Link>
               </div>
             </motion.div>
           </>

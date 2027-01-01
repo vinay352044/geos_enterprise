@@ -8,6 +8,9 @@ export const NAV_LINKS = [
   { label: 'Questions', href: '/#faq' },
 ] as const
 
+/** Staff sign-in. Middleware sends anyone already signed in straight to the vehicle list. */
+export const ADMIN_URL = '/admin/login'
+
 export const VEHICLE_CATEGORIES = [
   'All',
   'Sedan',

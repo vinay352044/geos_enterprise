@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { companyInfo } from '@/data/companyInfo'
-import { PHONE_HREF, PORTAL_URL } from '@/lib/constants'
+import { ADMIN_URL, PHONE_HREF, PORTAL_URL } from '@/lib/constants'
 
 const linkClass = 'inline-flex min-h-11 items-center hover:text-glow'
 
@@ -31,6 +31,8 @@ export function UtilityBar() {
           <a href={PORTAL_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
             Client login
           </a>
+          {/* On phones this link is in the menu */}
+          <Link href={ADMIN_URL} prefetch={false} className={`${linkClass} max-sm:hidden`}>Admin login</Link>
         </div>
       </div>
     </div>
